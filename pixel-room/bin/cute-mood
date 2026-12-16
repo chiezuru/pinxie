@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Evening mood check-in → a new Emotion Logbook entry, made from the logbook's own templates
+(the obsidian://new links in "00 Start Here.md"), so it looks exactly like one made in Obsidian.
+  cute-mood feelings              list the feelings (JSON)
+  cute-mood write FEELING [TEXT]  new entry; TEXT goes under "What happened?"; prints the note's path (JSON)
+  cute-mood done | snooze MIN     remember today's check-in is done / ask again later
+  cute-mood due                   "yes" if the evening check-in should show now
+Never reads existing entries."""
+import datetime, json, os, re, sys, urllib.parse
+
+H = os.path.expanduser("~")
+VAULT = H + "/Documents/Obsidian Vault"
+BOOK = os.environ.get("CUTE_MOOD_BOOK") or VAULT + "/Emotion Logbook"
+STATE = os.environ.get("CUTE_MOOD_STATE") or H + "/.local/state/cute/mood.json"
+ASK_FROM = (20, 30)            # evening, from 20:30
+ASK_UNTIL = 23                 # not after 23:00
+
+
+def templates():
+    s = open(BOOK + "/00 Start Here.md", encoding="utf-8").read()
+    out = {}
+    for f, c in re.findall(r'obsidian://new\?file=([^&]*)&content=([^)\s"]*)', s):
+        f = urllib.parse.unquote(f)
+        if "/Entries/" in f:
+            out.setdefault(f.rsplit("/", 1)[1], urllib.parse.unquote(c))
+    return out
+
+
+def state():
+    try:
+        return json.load(open(STATE))
+    except Exception:
+        return {}
+
+
+def save_state(d):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    json.dump(d, open(STATE, "w"))
+
+
+def main():
+    a = sys.argv[1:] or ["feelings"]
+    now = datetime.datetime.now()
+    today = now.strftime("%Y-%m-%d")
+    if a[0] == "feelings":
+        print(json.dumps({"ok": True, "feelings": list(templates())}))
+    elif a[0] == "write":
+        feeling, text = a[1], (a[2] if len(a) > 2 else "").strip()
+        t = templates().get(feeling)
+        if not t:
+            print(json.dumps({"ok": False, "err": "no template for " + feeling})); return
+        t = re.sub(r"(?m)^date:\s*$", "date: " + now.strftime("%Y-%m-%dT%H:%M"), t, count=1)
+        if text:
+            t = re.sub(r"(## [^\n]*What happened\?\n\*[^\n]*\*\n)\n", lambda m: m.group(1) + "\n" + text + "\n", t, count=1)
+        name = f"{feeling} {now.strftime('%Y-%m-%d %H.%M')}"
+        path = f"{BOOK}/Entries/{name}.md"
+        n = 2
+        while os.path.exists(path):
+            path = f"{BOOK}/Entries/{name} ({n}).md"; n += 1
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "x", encoding="utf-8") as f:
+            f.write(t)
+        d = state(); d["done"] = today; d.pop("snooze", None); save_state(d)
+        rel = os.path.relpath(path, VAULT)[:-3]
+        print(json.dumps({"ok": True, "path": path, "open": "obsidian://open?vault=" + urllib.parse.quote(os.path.basename(VAULT)) + "&file=" + urllib.parse.quote(rel)}))
+    elif a[0] == "done":
+        d = state(); d["done"] = today; d.pop("snooze", None); save_state(d); print(json.dumps({"ok": True}))
+    elif a[0] == "snooze":
+        d = state(); d["snooze"] = (now + datetime.timedelta(minutes=int(a[1]) if len(a) > 1 else 60)).timestamp(); save_state(d); print(json.dumps({"ok": True}))
+    elif a[0] == "due":
+        d = state()
+        ok = d.get("done") != today and (now.hour, now.minute) >= ASK_FROM and now.hour < ASK_UNTIL and now.timestamp() >= d.get("snooze", 0)
+        print("yes" if ok else "no")
+    else:
+        print(__doc__)
+
+
+main()

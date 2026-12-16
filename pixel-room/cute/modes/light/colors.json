@@ -1,0 +1,39 @@
+{
+  "name": "Rhodochrosite Pastel",
+  "colors": {
+    "crust": "#efd0dd",
+    "mantle": "#f6e0ea",
+    "base": "#fbebf1",
+    "surface0": "#fffafc",
+    "surface1": "#f3d3e0",
+    "surface2": "#e7b9cc",
+    "overlay0": "#a87189",
+    "overlay1": "#935e76",
+    "overlay2": "#7e4d64",
+    "subtext0": "#6b3c55",
+    "subtext1": "#5a3047",
+    "text": "#3c1a2d",
+    "red": "#d11552",
+    "blue": "#2565d4",
+    "sapphire": "#1c709c",
+    "maroon": "#cc2447",
+    "pink": "#cb1578",
+    "green": "#157937",
+    "mauve": "#8245de",
+    "peach": "#b44608",
+    "yellow": "#89630a",
+    "teal": "#157966"
+  },
+  "pastel": {
+    "red": "#ef5f8e",
+    "pink": "#f38cc4",
+    "mauve": "#a173e6",
+    "peach": "#f78f55",
+    "yellow": "#f0b93a",
+    "teal": "#3fb8a0",
+    "blue": "#5f8ee0",
+    "green": "#5cba7c",
+    "maroon": "#e0506e",
+    "sapphire": "#3f9ccc"
+  }
+}

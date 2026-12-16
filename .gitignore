@@ -1,0 +1,23 @@
+# installed libraries and caches
+.venv/
+__pycache__/
+*.pyc
+# personal files the shells create or read (never commit these)
+**/place.json
+**/settings.json
+**/daynight.json
+**/lock-picture
+**/notes.json
+**/clip.json
+**/bar.json
+**/me.json
+**/gate.json
+**/osd.json
+**/focus.json
+**/wall.json
+# backups
+*.bak*
+*.before-*
+**/Pictures/
+**/faugus-launcher/config.json
+**/vesktop/settings.json
