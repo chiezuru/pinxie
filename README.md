@@ -1,17 +1,15 @@
-# Chiezu's Rice
+# ₊˚⊹ chiezu's rice ⊹˚₊
 
-My Arch Linux + Hyprland rices: pink, cozy, and built by hand.
+my arch + hyprland rices, all pink and made by hand <3
 
-| Rice | What it is |
-|---|---|
-| [**Pixel Room**](pixel-room/) (current) | Every part is my own [Quickshell](https://quickshell.outfoxxed.me/) shell: a pixel-art room with animal helpers (a bear timer, a piggy calculator, a fox studio, Burrow the mole's file manager, Mochi the capybara in the bar), a wallpaper lit by the real sun, a melting lock screen, and a window drip animation |
+- [**pixel room**](pixel-room/) ← the one i use now! a little pixel room with animal helpers: a bear that bakes your timers, a piggy calculator, a fox that paints, burrow the mole's file manager, and mochi the capybara in the bar. the wallpaper follows the real sun, the lock screen melts, and windows drip when you close them
 
-## Install
+## install
 
 ```bash
 gh repo clone chiezuru/chiezus-rice && cd chiezus-rice
-./install.sh --dry-run   # look first
+./install.sh --dry-run   # peek first
 ./install.sh
 ```
 
-![Pixel Room](pixel-room/shots/desktop.png)
+![pixel room](pixel-room/shots/desktop.png)
