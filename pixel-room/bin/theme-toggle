@@ -2,7 +2,7 @@
 """Toggle the desktop between Rhodochrosite (soft dark) and Rhodochrosite Soft Day (light).
 
 Usage: theme-toggle [dark|light]     (no argument = switch to the other one)
-Palettes + hand-made app themes live in ~/.config/cute/modes/{dark,light}/.
+Palettes + app themes made from scratch live in ~/.config/cute/modes/{dark,light}/.
 """
 import json, os, re, shutil, subprocess, sys, time
 
@@ -51,7 +51,7 @@ if os.path.exists(zz):
     lines = [f"theme={target}" if l.startswith("theme=") else l for l in lines]
     open(zz, "w").write("\n".join(lines) + "\n")
 
-# btop: colorful hand-made themes (candy-dark / candy-light)
+# btop: colorful themes made from scratch (candy-dark / candy-light)
 bt = H + "/.config/btop/btop.conf"
 if os.path.exists(bt):
     lines = open(bt).read().splitlines()

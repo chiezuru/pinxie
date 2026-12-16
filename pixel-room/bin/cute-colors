@@ -8,7 +8,7 @@
 
 Always starts again from the original copy (modes/<mode>.orig/, made the first time), so nothing drifts and
 "reset" is exact. Changes my palette (~/.config/cute/theme.json + colors.json: kitty, gtk, qt, my panels...)
-and the hand-made app themes in modes/<mode>/ (Spotify, Discord, WhatsApp, Claude Code), then copies those
+and the app themes made from scratch in modes/<mode>/ (Spotify, Discord, WhatsApp, Claude Code), then copies those
 to the apps like theme-toggle does. Spotify / Discord / WhatsApp show it the next time they start.
 """
 import colorsys, json, os, re, shutil, subprocess, sys
@@ -46,7 +46,7 @@ def mode():
 
 def orig(m):
     o = f"{MODES}/{m}.orig"
-    if not os.path.isdir(o):            # first time: keep the hand-made originals
+    if not os.path.isdir(o):            # first time: keep the originals made from scratch
         shutil.copytree(f"{MODES}/{m}", o)
     return o
 
