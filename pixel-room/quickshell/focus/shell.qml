@@ -7,7 +7,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import QtMultimedia
 import "pixelui" // PIXEL
 
 ShellRoot {
@@ -89,17 +88,12 @@ ShellRoot {
         let c = JSON.parse(JSON.stringify(cfg)); c.rain = !rainOn; cfg = c;
         conf.setText(JSON.stringify(c, null, 2) + "\n");
     }
-    MediaPlayer {
-        id: rain
-        source: Quickshell.shellPath("sounds/rain.wav")
-        loops: MediaPlayer.Infinite
-        audioOutput: AudioOutput {
-            id: rainOut
-            volume: root.rainVol
-            Behavior on volume { NumberAnimation { duration: 1800 } }
-            onVolumeChanged: if (rainOut.volume <= 0) rain.pause(); else if (rain.playbackState !== MediaPlayer.PlayingState) rain.play()   // silent = not playing at all
-        }
+    Loader {                    // the rain, loaded a moment after start so the pill appears at once
+        id: rainL
+        active: false
+        sourceComponent: Rain { volume: root.rainVol }
     }
+    Timer { running: root.rainOn && !rainL.active; interval: 150; onTriggered: rainL.active = true }      // rain off = the sound engine never loads
     function script(a) { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/focus-mode"].concat(a)); }
     function chime(n) { Quickshell.execDetached(["pw-play", "--volume=0.5", Quickshell.shellPath("sounds/" + n + ".wav")]); }
     function say(a, b) { if (menu) return; toast.title = a; toast.sub = b; toast.on = true; toastTimer.restart(); }

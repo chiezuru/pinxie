@@ -109,19 +109,19 @@ Pop {
                 onTextChanged: if (p.open) p.refresh()
                 Keys.onPressed: e => {
                     e.accepted = true;
-                    if (e.key === Qt.Key_Escape) p.close();
-                    else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) p.copy();
-                    else if (e.key === Qt.Key_Down) p.step(0, 1);
-                    else if (e.key === Qt.Key_Up) p.step(0, -1);
-                    else if (e.key === Qt.Key_Left && !e.modifiers) p.step(-1, 0);
-                    else if (e.key === Qt.Key_Right && !e.modifiers) p.step(1, 0);
-                    else if (e.key === Qt.Key_Tab && !(e.modifiers & Qt.ShiftModifier)) p.turn(1);
-                    else if (e.key === Qt.Key_Backtab || e.key === Qt.Key_Tab) p.turn(-1);
-                    else if (e.key === Qt.Key_Home && !text) p.go(0);
-                    else if (e.key === Qt.Key_End && !text) p.go(p.hits.length - 1);
-                    else if (e.key === Qt.Key_P && (e.modifiers & Qt.ControlModifier)) p.pin();
-                    else if (e.key === Qt.Key_S && (e.modifiers & Qt.ControlModifier)) p.send();
-                    else if (e.key === Qt.Key_Delete && cursorPosition === text.length) p.drop();
+                    if (Vim.key(e, true) === Qt.Key_Escape) p.close();
+                    else if (Vim.key(e, true) === Qt.Key_Return || Vim.key(e, true) === Qt.Key_Enter) p.copy();
+                    else if (Vim.key(e, true) === Qt.Key_Down) p.step(0, 1);
+                    else if (Vim.key(e, true) === Qt.Key_Up) p.step(0, -1);
+                    else if (Vim.key(e, true) === Qt.Key_Left && !e.modifiers) p.step(-1, 0);
+                    else if (Vim.key(e, true) === Qt.Key_Right && !e.modifiers) p.step(1, 0);
+                    else if (Vim.key(e, true) === Qt.Key_Tab && !(e.modifiers & Qt.ShiftModifier)) p.turn(1);
+                    else if (Vim.key(e, true) === Qt.Key_Backtab || Vim.key(e, true) === Qt.Key_Tab) p.turn(-1);
+                    else if (Vim.key(e, true) === Qt.Key_Home && !text) p.go(0);
+                    else if (Vim.key(e, true) === Qt.Key_End && !text) p.go(p.hits.length - 1);
+                    else if (Vim.key(e, true) === Qt.Key_P && (e.modifiers & Qt.ControlModifier)) p.pin();
+                    else if (Vim.key(e, true) === Qt.Key_S && (e.modifiers & Qt.ControlModifier)) p.send();
+                    else if (Vim.key(e, true) === Qt.Key_Delete && cursorPosition === text.length) p.drop();
                     else e.accepted = false;
                 }
                 Text { visible: !parent.text; text: "search the board…"; color: Qt.alpha(p.theme.cSub, 0.6); font: parent.font }

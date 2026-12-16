@@ -50,7 +50,8 @@ Scope {
             else if (k === "mic_key") o["mic"] = 1;
             else if (k === "power_button") o["pwr"] = 1;
             else if (/swipe/.test(k)) o["pad"] = 1;
-            else if (/drag|click/.test(k)) o["mouse"] = 1;
+            else if (/drag|click|scroll/.test(k)) o["mouse"] = 1;
+            else if (k === "[") o["["] = o["]"] = 1;
             else o[k.length === 1 ? k.toLowerCase() : k] = 1;
         }
         return o;
@@ -71,39 +72,46 @@ Scope {
         { icon: "pencil", name: "little tools", hint: "small pop-ups; press the same keys again to close", tint: "#ff9fd0", rows: [
             ["Super J", "write a quick note", 10],
             ["Shift Enter", "new line in a quick note"],
-            ["Super Shift N", "all my notes"],
+            ["Super Shift J", "all my notes"],
             ["Super Shift E", "how was today? (mood check-in)"],
-            ["Super .", "emoji and kaomoji"],
+            ["Super .", "emoji and kaomoji (the . key)"],
             ["Super C", "things I copied", 9],
-            ["Super Shift K", "calculator"],
+            ["Super K", "calculator"],
             ["Super Shift Z", "timer"],
             ["Super Shift M", "the aquarium: memory, processor"],
             ["Super Shift D", "draw"],
             ["Super Z", "focus mode on or off", 11]] },
-        { icon: "window", name: "windows", hint: "close, move and resize", tint: "#ff8fb1", rows: [
+        { icon: "window", name: "windows", hint: "Shift carries, Ctrl sizes, Alt is the other way", tint: "#ff8fb1", rows: [
             ["Super Q", "close this window", 5],
             ["Super arrow_keys", "go to the next window over"],
-            ["Super Ctrl arrow_keys", "move the window"],
-            ["Super Shift arrow_keys", "resize the window"],
+            ["Super Shift arrow_keys", "move the window"],
+            ["Super Ctrl arrow_keys", "resize the window"],
             ["Super drag", "move with the mouse"],
             ["Super right_drag", "resize with the mouse"],
-            ["Super Alt F", "big window, keep the bar"],
+            ["Super middle_click", "close the window under the mouse"],
+            ["Super Alt click", "float or un-float with the mouse"],
             ["Super G", "full screen, hide the bar"],
-            ["Super Shift F", "float or un-float a window"],
+            ["Super Alt G", "big window, keep the bar"],
+            ["Super Space", "float or un-float a window"],
             ["Super P", "pin to every workspace"],
-            ["Alt T", "see-through or solid window"]] },
+            ["Super Alt T", "see-through or solid window"]] },
         { icon: "flower", name: "workspaces", hint: "your separate desktops", tint: "#c9a0ff", rows: [
             ["Super 1–0", "go to workspace 1 to 10", 6],
             ["Super Shift 1–0", "send window to workspace"],
             ["Super Tab", "see all workspaces", 7],
+            ["Super [ / ]", "previous or next workspace"],
+            ["Super Shift [ / ]", "take the window to the previous or next"],
+            ["Super scroll_wheel", "previous or next workspace (mouse)"],
+            ["Super Shift scroll_wheel", "take the window along (mouse)"],
             ["3_finger_swipe", "next or previous workspace"],
-            ["Alt A / Z / X", "show a hidden workspace"],
-            ["Super Alt A / Z / X", "hide this window"]] },
+            ["Super ~", "back to the last workspace (the ~ key)"],
+            ["Alt A / Z / X", "show or hide Discord, WhatsApp, Spotify"],
+            ["Super Alt A / Z / X", "tuck this window away there"]] },
         { icon: "camera", name: "screenshots", hint: "capture, copy and scan what you see", tint: "#ff8fb1", rows: [
-            ["Super Shift S", "screenshot: drag, or click a window", 8],
-            ["Super Shift A", "screenshot the whole screen"],
-            ["Super Ctrl Shift S", "part of screen, then edit"],
-            ["Super Ctrl Shift A", "whole screen, then edit"],
+            ["Fn F6", "screenshot: drag, or click a window (= Super Shift S)", 8],
+            ["Ctrl Fn F6", "screenshot, then draw on it"],
+            ["Alt Fn F6", "screenshot the whole screen"],
+            ["Ctrl Alt Fn F6", "whole screen, then draw on it"],
             ["Super Shift T", "copy text from a picture"],
             ["Super Shift Q", "scan a QR code"],
             ["Super Shift C", "pick a colour: the chameleon copies it"],
@@ -115,6 +123,7 @@ Scope {
             ["Super M", "music and lyrics"],
             ["Super V", "volume and speakers"],
             ["volume_keys", "louder, quieter, mute"],
+            ["Super Alt scroll_wheel", "louder or quieter (mouse)"],
             ["media_keys", "play, previous, next"],
             ["mic_key", "microphone on or off"]] },
         { icon: "moon", name: "laptop & settings", hint: "panels, look and lock", tint: "#ff9fd0", rows: [
@@ -124,15 +133,18 @@ Scope {
             ["Super N", "Wi-Fi and Bluetooth"],
             ["Super O", "mute notifications, or unmute"],
             ["Super S", "calendar and weather"],
-            ["Super H", "settings"],
+            ["Super ,", "settings (the , key)"],
             ["Super W", "change wallpaper"],
             ["Super T", "light or dark theme"],
-            ["Super A", "hide or show the bar by itself"],
+            ["Super Alt B", "the bar hides by itself, or stays"],
             ["Fn F7 / F8", "screen brightness"],
-            ["Super R", "reload the desktop if it acts up"],
+            ["Super Ctrl scroll_wheel", "screen brightness (mouse)"],
+            ["Super Ctrl Alt R", "emergency: reload the desktop if it acts up"],
             ["Super slash", "this list"]] },
         { icon: "panel", name: "inside panels", hint: "when a panel or menu is open", tint: "#ffb38f", rows: [
             ["arrow_keys", "move around"],
+            ["h j k l", "move around, vim style (← ↓ ↑ →)"],
+            ["Ctrl J / K", "down or up while typing in a search box"],
             ["Enter / Space", "press the selected one"],
             ["Tab", "next panel"],
             ["Shift Tab", "previous panel"],
@@ -301,11 +313,11 @@ Scope {
                     Keys.onPressed: e => {
                         e.accepted = true;
                         let last = Math.min(cs.most, cs.view.rows.length) - 1;
-                        if (e.key === Qt.Key_Escape) { if (cs.query) cs.query = ""; else cs.close(); }
-                        else if (e.key === Qt.Key_Down) cs.sel = Math.min(last, cs.sel + 1);
-                        else if (e.key === Qt.Key_Up) cs.sel = Math.max(0, cs.sel - 1);
-                        else if (e.key === Qt.Key_Tab || e.key === Qt.Key_PageDown || e.key === Qt.Key_Right && !text) cs.turn(1);
-                        else if (e.key === Qt.Key_Backtab || e.key === Qt.Key_PageUp || e.key === Qt.Key_Left && !text) cs.turn(-1);
+                        if (Vim.key(e, true) === Qt.Key_Escape) { if (cs.query) cs.query = ""; else cs.close(); }
+                        else if (Vim.key(e, true) === Qt.Key_Down) cs.sel = Math.min(last, cs.sel + 1);
+                        else if (Vim.key(e, true) === Qt.Key_Up) cs.sel = Math.max(0, cs.sel - 1);
+                        else if (Vim.key(e, true) === Qt.Key_Tab || Vim.key(e, true) === Qt.Key_PageDown || Vim.key(e, true) === Qt.Key_Right && !text) cs.turn(1);
+                        else if (Vim.key(e, true) === Qt.Key_Backtab || Vim.key(e, true) === Qt.Key_PageUp || Vim.key(e, true) === Qt.Key_Left && !text) cs.turn(-1);
                         else e.accepted = false;
                     }
                     Text { visible: !parent.text; text: "look something up…"; color: Qt.alpha(cs.ink, 0.5); font: parent.font }

@@ -84,7 +84,7 @@ Item {
             Keys.onEnterPressed: p.save()
             Keys.onEscapePressed: if (p.editing || text) p.clear(); else p.back()
             Keys.onPressed: e => {
-                let k = e.key, by = { [Qt.Key_Up]: -7, [Qt.Key_Down]: 7, [Qt.Key_Left]: -1, [Qt.Key_Right]: 1 }[k];
+                let k = Vim.key(e, true), by = { [Qt.Key_Up]: -7, [Qt.Key_Down]: 7, [Qt.Key_Left]: -1, [Qt.Key_Right]: 1 }[k];
                 if (!text && by) { p.move(by); e.accepted = true; }                    // empty line: the arrows walk through the days
                 else if (text && (k === Qt.Key_Tab || k === Qt.Key_Backtab || k === Qt.Key_Up || k === Qt.Key_Down || (k === Qt.Key_Left && cursorPosition === 0) || (k === Qt.Key_Right && cursorPosition === text.length))) e.accepted = true;     // half-typed things stay
                 else e.accepted = false;

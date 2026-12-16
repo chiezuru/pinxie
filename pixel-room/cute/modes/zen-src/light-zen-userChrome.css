@@ -2,42 +2,42 @@
 @import url("cute.css");
 /* <<< cute theme <<< */
 :root {
-  --zen-primary-color: #d11552 !important;
-  --zen-colors-primary: #fffafc !important;
-  --zen-colors-secondary: #fbebf1 !important;
-  --zen-colors-tertiary: #efd0dd !important;
-  --zen-colors-border: #f3d3e0 !important;
-  --zen-main-browser-background: #f6e0ea !important;
+  --zen-primary-color: #c81956 !important;
+  --zen-colors-primary: #fff7fa !important;
+  --zen-colors-secondary: #fdedf3 !important;
+  --zen-colors-tertiary: #fce4ee !important;
+  --zen-colors-border: #f9d5e4 !important;
+  --zen-main-browser-background: #fbdbe8 !important;
 
-  --toolbar-bgcolor: #f6e0ea !important;
-  --toolbar-color: #3c1a2d !important;
-  --toolbar-field-background-color: #fffafc !important;
-  --toolbar-field-color: #3c1a2d !important;
-  --toolbar-field-focus-background-color: #f3d3e0 !important;
-  --toolbar-field-border-color: #f3d3e0 !important;
-  --urlbar-box-bgcolor: #fffafc !important;
-  --urlbar-box-hover-bgcolor: #f3d3e0 !important;
-  --urlbar-box-text-color: #3c1a2d !important;
-  --tab-selected-bgcolor: #f3d3e0 !important;
-  --tab-selected-textcolor: #3c1a2d !important;
-  --tab-loading-fill: #d11552 !important;
-  --arrowpanel-background: #fbebf1 !important;
-  --arrowpanel-color: #3c1a2d !important;
-  --arrowpanel-border-color: #f3d3e0 !important;
-  --panel-background: #fbebf1 !important;
-  --panel-color: #3c1a2d !important;
-  --sidebar-background-color: #efd0dd !important;
-  --sidebar-text-color: #3c1a2d !important;
-  --lwt-accent-color: #f6e0ea !important;
-  --lwt-text-color: #3c1a2d !important;
-  --toolbarbutton-hover-background: #f3d3e0 !important;
-  --toolbarbutton-active-background: #e7b9cc !important;
-  --focus-outline-color: #d11552 !important;
-  --link-color: #cb1578 !important;
-  --button-primary-bgcolor: #d11552 !important;
-  --button-primary-hover-bgcolor: #cb1578 !important;
-  --button-primary-active-bgcolor: #b0124a !important;
-  --button-primary-color: #efd0dd !important;
+  --toolbar-bgcolor: #fbdbe8 !important;
+  --toolbar-color: #3d1233 !important;
+  --toolbar-field-background-color: #fff7fa !important;
+  --toolbar-field-color: #3d1233 !important;
+  --toolbar-field-focus-background-color: #f9d5e4 !important;
+  --toolbar-field-border-color: #f9d5e4 !important;
+  --urlbar-box-bgcolor: #fff7fa !important;
+  --urlbar-box-hover-bgcolor: #f9d5e4 !important;
+  --urlbar-box-text-color: #3d1233 !important;
+  --tab-selected-bgcolor: #f9d5e4 !important;
+  --tab-selected-textcolor: #3d1233 !important;
+  --tab-loading-fill: #c81956 !important;
+  --arrowpanel-background: #fdedf3 !important;
+  --arrowpanel-color: #3d1233 !important;
+  --arrowpanel-border-color: #f9d5e4 !important;
+  --panel-background: #fdedf3 !important;
+  --panel-color: #3d1233 !important;
+  --sidebar-background-color: #fce4ee !important;
+  --sidebar-text-color: #3d1233 !important;
+  --lwt-accent-color: #fbdbe8 !important;
+  --lwt-text-color: #3d1233 !important;
+  --toolbarbutton-hover-background: #f9d5e4 !important;
+  --toolbarbutton-active-background: #f2c0d6 !important;
+  --focus-outline-color: #c81956 !important;
+  --link-color: #bc237c !important;
+  --button-primary-bgcolor: #c81956 !important;
+  --button-primary-hover-bgcolor: #bc237c !important;
+  --button-primary-active-bgcolor: #b8285a !important;
+  --button-primary-color: #fce4ee !important;
 
   --bounce: cubic-bezier(.34, 1.56, .64, 1);
 }
@@ -84,10 +84,10 @@
 
 /* solid chrome, same mantle as Vesktop and Spotify */
 :root {
-  --zen-main-browser-background: #f6e0ea !important;
+  --zen-main-browser-background: #fbdbe8 !important;
 }
 #navigator-toolbox {
-  background: #f6e0ea !important;
+  background: #fbdbe8 !important;
 }
 
 /* every toolbar button, pinned extensions included */
@@ -138,13 +138,13 @@ panelview toolbarbutton,
 panelview toolbarbutton:not([disabled]):hover,
 .panel-subview-body toolbarbutton:not([disabled]):hover {
   transform: translateX(5px) !important;
-  background-color: #f3d3e0 !important;
-  color: #3c1a2d !important;
+  background-color: #f9d5e4 !important;
+  color: #3d1233 !important;
 }
 .subviewbutton:not([disabled]):active,
 panelview toolbarbutton:not([disabled]):active {
   transform: scale(.96) !important;
-  background-color: #e7b9cc !important;
+  background-color: #f2c0d6 !important;
 }
 .subviewbutton:hover > .toolbarbutton-icon,
 .subviewbutton:hover > .menu-iconic-icon,
@@ -168,8 +168,8 @@ menupopup > menu {
 menupopup > menuitem:not([disabled]):hover,
 menupopup > menu:not([disabled]):hover {
   transform: translateX(5px) !important;
-  background-color: #f3d3e0 !important;
-  color: #3c1a2d !important;
+  background-color: #f9d5e4 !important;
+  color: #3d1233 !important;
 }
 menupopup > menuitem:not([disabled]):active,
 menupopup > menu:not([disabled]):active {
@@ -182,35 +182,35 @@ menupopup > menu:hover .menu-icon {
 }
 
 /* ===== LIGHT "CANDY": Zen ===== */
-#navigator-toolbox, #zen-sidebar-top-buttons, #TabsToolbar, #zen-appcontent-navbar-container { background: #f6e0ea !important; }
+#navigator-toolbox, #zen-sidebar-top-buttons, #TabsToolbar, #zen-appcontent-navbar-container { background: #fbdbe8 !important; }
 .tabbrowser-tab, .tab-label, .tab-text, #tabbrowser-tabs, #navigator-toolbox, #zen-sidebar-top-buttons,
 #zen-current-workspace-indicator, .zen-workspace-tabs-section, #tabs-newtab-button, #zen-tabs-wrapper {
-  color: #3c1a2d !important; fill: #3c1a2d !important;
+  color: #3d1233 !important; fill: #3d1233 !important;
 }
 .tab-label { opacity: 1 !important; }
-.tab-background[selected=""], .tabbrowser-tab[selected] .tab-background { background-color: #e6d6fb !important; }
-.tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) { background-color: #ffd9ea !important; }
+.tab-background[selected=""], .tabbrowser-tab[selected] .tab-background { background-color: #ebdcfd !important; }
+.tabbrowser-tab:hover > .tab-stack > .tab-background:not([selected]) { background-color: #fdd7e8 !important; }
 /* little rainbow stripe on each tab */
-.tabbrowser-tab:nth-child(6n+1) .tab-background { box-shadow: inset 3px 0 0 #d11552 !important; }
-.tabbrowser-tab:nth-child(6n+2) .tab-background { box-shadow: inset 3px 0 0 #2565d4 !important; }
-.tabbrowser-tab:nth-child(6n+3) .tab-background { box-shadow: inset 3px 0 0 #157937 !important; }
-.tabbrowser-tab:nth-child(6n+4) .tab-background { box-shadow: inset 3px 0 0 #8245de !important; }
-.tabbrowser-tab:nth-child(6n+5) .tab-background { box-shadow: inset 3px 0 0 #b44608 !important; }
-.tabbrowser-tab:nth-child(6n+6) .tab-background { box-shadow: inset 3px 0 0 #157966 !important; }
-#tabs-newtab-button, .zen-tab-new-button, #tabs-newtab-button .toolbarbutton-text { color: #157937 !important; }
+.tabbrowser-tab:nth-child(6n+1) .tab-background { box-shadow: inset 3px 0 0 #c81956 !important; }
+.tabbrowser-tab:nth-child(6n+2) .tab-background { box-shadow: inset 3px 0 0 #2f63d2 !important; }
+.tabbrowser-tab:nth-child(6n+3) .tab-background { box-shadow: inset 3px 0 0 #167a3c !important; }
+.tabbrowser-tab:nth-child(6n+4) .tab-background { box-shadow: inset 3px 0 0 #7a3dd6 !important; }
+.tabbrowser-tab:nth-child(6n+5) .tab-background { box-shadow: inset 3px 0 0 #b6460b !important; }
+.tabbrowser-tab:nth-child(6n+6) .tab-background { box-shadow: inset 3px 0 0 #087466 !important; }
+#tabs-newtab-button, .zen-tab-new-button, #tabs-newtab-button .toolbarbutton-text { color: #167a3c !important; }
 /* address bar: sky */
-#urlbar-background { background-color: #d3e3fb !important; border-color: #2565d4 !important; }
-#urlbar-input, #urlbar { color: #3c1a2d !important; }
-#urlbar-input::placeholder { color: #6b3c55 !important; opacity: 1 !important; }
-#urlbar[focused] #urlbar-background, #urlbar[open] #urlbar-background { background-color: #fffafc !important; }
-.urlbarView-row[selected] { background-color: #e6d6fb !important; color: #3c1a2d !important; }
+#urlbar-background { background-color: #d9e7fd !important; border-color: #2f63d2 !important; }
+#urlbar-input, #urlbar { color: #3d1233 !important; }
+#urlbar-input::placeholder { color: #663257 !important; opacity: 1 !important; }
+#urlbar[focused] #urlbar-background, #urlbar[open] #urlbar-background { background-color: #fff7fa !important; }
+.urlbarView-row[selected] { background-color: #ebdcfd !important; color: #3d1233 !important; }
 /* toolbar icons: colorful */
-#back-button { color: #2565d4 !important; } #forward-button { color: #2565d4 !important; }
-#reload-button, #stop-button { color: #157937 !important; }
-#zen-sidebar-top-buttons toolbarbutton:nth-child(odd), #zen-sidebar-bottom-buttons toolbarbutton:nth-child(odd) { color: #8245de !important; }
-#zen-sidebar-top-buttons toolbarbutton:nth-child(even), #zen-sidebar-bottom-buttons toolbarbutton:nth-child(even) { color: #d11552 !important; }
-#unified-extensions-button { color: #b44608 !important; }
+#back-button { color: #2f63d2 !important; } #forward-button { color: #2f63d2 !important; }
+#reload-button, #stop-button { color: #167a3c !important; }
+#zen-sidebar-top-buttons toolbarbutton:nth-child(odd), #zen-sidebar-bottom-buttons toolbarbutton:nth-child(odd) { color: #7a3dd6 !important; }
+#zen-sidebar-top-buttons toolbarbutton:nth-child(even), #zen-sidebar-bottom-buttons toolbarbutton:nth-child(even) { color: #c81956 !important; }
+#unified-extensions-button { color: #b6460b !important; }
 /* menus */
-menupopup, panel { --panel-background: #fffafc !important; --panel-color: #3c1a2d !important; }
+menupopup, panel { --panel-background: #fff7fa !important; --panel-color: #3d1233 !important; }
 menupopup > menuitem:not([disabled]):hover, menupopup > menu:not([disabled]):hover,
-.subviewbutton:not([disabled]):hover { background-color: #e6d6fb !important; color: #3c1a2d !important; }
+.subviewbutton:not([disabled]):hover { background-color: #ebdcfd !important; color: #3d1233 !important; }

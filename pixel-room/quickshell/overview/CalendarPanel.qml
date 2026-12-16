@@ -70,7 +70,7 @@ CutePanel {
     function go(d) { Cute.click(); shift = d === 0 ? 0 : shift + d; }
     keys.Keys.onPressed: e => {
         e.accepted = true;
-        if (e.key === Qt.Key_Left) w.go(-1); else if (e.key === Qt.Key_Right) w.go(1); else if (e.key === Qt.Key_T) w.go(0); else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) w.pick(Events.iso(w.now)); else e.accepted = false;
+        if (Vim.key(e, false) === Qt.Key_Left) w.go(-1); else if (Vim.key(e, false) === Qt.Key_Right) w.go(1); else if (Vim.key(e, false) === Qt.Key_T) w.go(0); else if (Vim.key(e, false) === Qt.Key_Return || Vim.key(e, false) === Qt.Key_Enter) w.pick(Events.iso(w.now)); else e.accepted = false;
     }
 
     Item {
@@ -114,7 +114,7 @@ CutePanel {
                     PixBox { visible: cell.real && (cell.open || cm.containsMouse); x: 1; y: 5; width: 48; height: 40; radius: 12; color: Qt.alpha(w.tint, cell.open ? 0.28 : 0.12); line: cell.open ? w.tint : "transparent" }
                     Repeater { model: cell.isToday ? [5, 33] : []; Rectangle { required property int modelData; x: modelData; y: 1; width: 12; height: 8; color: w.tint } }
                     PixBox { visible: cell.isToday; x: 1; y: 5; width: 48; height: 40; radius: 12; color: w.tint }
-                    Text { visible: cell.real; anchors.centerIn: parent; text: cell.d; color: cell.isToday ? Cute.crust : w.shift === 0 && cell.d < w.now.getDate() ? Qt.alpha(Cute.text, 0.4) : cell.index % 7 > 4 ? Cute.accent : Cute.text; font { family: Cute.font; pixelSize: 20 } }
+                    Text { visible: cell.real; anchors.centerIn: parent; text: cell.d; color: cell.isToday ? Cute.crust : w.shift === 0 && cell.d < w.now.getDate() ? Qt.alpha(Cute.text, Cute.isLight ? 0.55 : 0.4) : cell.index % 7 > 4 ? (Cute.isLight ? "#c81956" : Cute.accent) : Cute.text; font { family: Cute.font; pixelSize: 20 } }
                     Row {                       // a dot for each event
                         anchors.horizontalCenter: parent.horizontalCenter; y: 37; spacing: 3
                         Repeater { model: Math.min(3, cell.evs.length); Rectangle { required property int index; width: 6; height: 6; color: cell.isToday ? Cute.crust : cell.evs[index].time ? Cute.pink : Cute.mauve; Rectangle { x: 2; y: 2; width: 2; height: 2; color: Cute.butter } } }
@@ -138,7 +138,7 @@ CutePanel {
         id: scene
         visible: w.picked === ""
         x: 370; width: 360; height: 388
-        readonly property var tones: !w.day ? (Cute.isLight ? ["#7f74bf", "#c39bd3"] : ["#3a2f5e", "#7a5a8f"]) : w.sky === "clear" ? ["#ffb38f", "#ff8fb1"] : w.sky === "cloudy" ? ["#b48fb8", "#e6a5b8"] : ["#6f5c94", "#b27ba3"]
+        readonly property var tones: !w.day ? (Cute.isLight ? ["#7f74bf", "#c39bd3"] : ["#3a2f5e", "#7a5a8f"]) : w.sky === "clear" ? ["#ffb38f", "#ff8fb1"] : w.sky === "cloudy" ? (Cute.isLight ? ["#b99ae6", "#f2a4c4"] : ["#b48fb8", "#e6a5b8"]) : (Cute.isLight ? ["#8d84e2", "#e98cc2"] : ["#6f5c94", "#b27ba3"])
         function mix(t) { let a = Qt.color(tones[0]), b = Qt.color(tones[1]); return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1); }
 
         Item {                              // the sky, drawn at 90 x 97 and blown up = pixel art

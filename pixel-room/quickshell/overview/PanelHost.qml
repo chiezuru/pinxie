@@ -33,6 +33,7 @@ Scope {
         function next(): void { Panels.step(1); }
         function previous(): void { Panels.step(-1); }
         function systemPage(p: string): void { if (sysL.item) sysL.item.page = p; }       // for testing: home, notes, power, time
+        function netPick(d: int): string { let n = netL.item; if (!n) return "closed"; n.choose(d); return n.pick + " " + n.tip; }   // for testing: like ↓ / ↑ in the Wi-Fi panel
         function close(): void { Panels.current = ""; }
         function status(): string { return (Panels.current || "none") + " " + (Panels.current ? Panels.info : "") + (Panels.fading.length ? " fading=" + Panels.fading : ""); }
     }
@@ -59,7 +60,7 @@ Scope {
     CuteOsd {}                                // sound / brightness / caps lock pop-up
     CuteBar { player: music.player }        // my own top bar
     LazyLoader { active: Panels.alive("volume"); VolumePanel { onGone: Panels.gone(panel) } }
-    LazyLoader { active: Panels.alive("network"); NetworkPanel { onGone: Panels.gone(panel) } }
+    LazyLoader { id: netL; active: Panels.alive("network"); NetworkPanel { onGone: Panels.gone(panel) } }
     LazyLoader { active: Panels.alive("calendar"); CalendarPanel { onGone: Panels.gone(panel) } }
     LazyLoader { id: sysL; active: Panels.alive("system"); SystemPanel { onGone: Panels.gone(panel) } }
 }

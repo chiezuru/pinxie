@@ -5,7 +5,7 @@
 # If my shell isn't there: a plain slurp selection instead (no film then).
 run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"; me=$HOME/.local/share/cute-cam/shot.sh
 old() {           # my shell is down: choose with slurp, save with shot.sh
-    case "$1" in video) notify-send -a Recorder "My shell is not running" "Start it with Super+R, then film again"; exit 1 ;; esac
+    case "$1" in video) notify-send -a Recorder "My shell is not running" "Start it with Super+Ctrl+Alt+R, then film again"; exit 1 ;; esac
     case "$1" in full|full-edit) g=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor)"') ;; *) g=$(slurp) || exit 0 ;; esac
     case "$1" in edit|full-edit) export PATH="$HOME/.local/share/cute-paint:$PATH"; exec bash "$me" --geometry "$g" --edit ;; ocr) exec bash "$me" --geometry "$g" --ocr ;;
         qr) t="$run/cute_qr_$$.png"; grim -l 0 -g "$g" "$t" && "$HOME/.local/bin/snip" found "$t"; rm -f "$t"; exit ;; *) exec bash "$me" --geometry "$g" ;; esac

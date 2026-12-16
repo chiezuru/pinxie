@@ -147,7 +147,7 @@ Pop {
                 for (let [x, y, w, h, c] of todo) { g.fillStyle = n.table[c]; g.fillRect(x * p, y * p, w * p, h * p); }
                 todo = [];
             }
-            Text { visible: !n.past.length && !n.dirty && !n.cells.some(c => c); anchors.centerIn: parent; text: "draw something!"; color: Qt.alpha(n.ink, 0.25); font { family: n.theme.font; pixelSize: 31 } }
+            Text { visible: !n.past.length && !n.dirty && !n.cells.some(c => c); anchors.centerIn: parent; text: "draw something!"; color: Qt.alpha(n.ink, Cute.isLight ? 0.45 : 0.25); font { family: n.theme.font; pixelSize: 31 } }
             Rectangle { visible: n.mirror; x: 319; width: 2; height: parent.height; color: Qt.alpha(Cute.accent, 0.35) }
             Repeater { model: n.chunky ? 79 : 0; Rectangle { required property int index; x: (index + 1) * 8; width: 1; height: 440; color: Qt.alpha(n.ink, 0.06) } }
             Repeater { model: n.chunky ? 54 : 0; Rectangle { required property int index; y: (index + 1) * 8; height: 1; width: 640; color: Qt.alpha(n.ink, 0.06) } }
@@ -197,8 +197,8 @@ Pop {
                         readonly property bool on: n.brush === modelData[0]
                         width: 64; height: 46
                         transform: Hop { press: tm.pressed; high: 4 }
-                        PixBox { anchors.fill: parent; radius: 10; u: 4; color: t.on ? Cute.butter : tm.containsMouse ? Cute.surface1 : Cute.surface0 }
-                        PixIcon { anchors.centerIn: parent; icon: t.modelData[1]; size: 26; color: t.on ? n.ink : "#fff6fa" }
+                        PixBox { anchors.fill: parent; radius: 10; u: 4; color: t.on ? Cute.butter : tm.containsMouse ? Cute.surface1 : Cute.surface0; line: Cute.isLight && !t.on ? Cute.surface2 : "transparent" }
+                        PixIcon { anchors.centerIn: parent; icon: t.modelData[1]; size: 26; color: t.on || Cute.isLight ? n.ink : "#fff6fa" }
                         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { n.brush = t.modelData[0]; Cute.click(); } }
                     }
                 }
@@ -208,8 +208,8 @@ Pop {
                 Repeater {
                     model: 5
                     Item { id: z; required property int index; width: 37; height: 36
-                        PixBox { anchors.fill: parent; radius: 8; u: 4; color: n.size === z.index ? Cute.pink : zm.containsMouse ? Cute.surface1 : Cute.surface0 }
-                        Rectangle { anchors.centerIn: parent; width: 4 + z.index * 4; height: width; color: n.size === z.index ? n.ink : "#fff6fa" }
+                        PixBox { anchors.fill: parent; radius: 8; u: 4; color: n.size === z.index ? Cute.pink : zm.containsMouse ? Cute.surface1 : Cute.surface0; line: Cute.isLight && n.size !== z.index ? Cute.surface2 : "transparent" }
+                        Rectangle { anchors.centerIn: parent; width: 4 + z.index * 4; height: width; color: n.size === z.index || Cute.isLight ? n.ink : "#fff6fa" }
                         MouseArea { id: zm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { n.size = z.index; Cute.click(); } } }
                 }
             }
@@ -255,9 +255,10 @@ Pop {
 
     back: [
         Canvas {                        // studio: green wall with paint splashes, wooden floor
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
             anchors.fill: parent; renderStrategy: Canvas.Immediate
             onPaint: {
-                let g = getContext("2d"), W = width, H = height, D = H - 82, wall = Cute.isLight ? Qt.tint("#ffffff", Qt.alpha("#3fc4b4", 0.4)) : Qt.tint("#6fae9c", Qt.alpha(Cute.shade, 0.62)), wood = Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.64)); g.clearRect(0, 0, W, H);
+                let g = getContext("2d"), W = width, H = height, D = H - 82, wall = Cute.isLight ? Cute.candy("#3fc4b4", 0.4) : Qt.tint("#6fae9c", Qt.alpha(Cute.shade, 0.62)), wood = Cute.isLight ? Cute.floorLight : Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.64)); g.clearRect(0, 0, W, H);
                 g.fillStyle = String(wall); g.fillRect(0, 0, W, D); g.fillStyle = String(Qt.lighter(wall, 1.1)); for (let x = 0; x < W; x += 64) g.fillRect(x, 0, 4, D);
                 for (let [x, y, c] of [[150, 14, "#ff8fb1"], [520, 22, "#fbd45f"], [690, 40, "#7fb7ee"], [716, 20, "#b48cf0"]]) { g.fillStyle = String(Qt.tint(c, Qt.alpha(Cute.shade, 0.35))); g.fillRect(x, y, 16, 12); g.fillRect(x + 4, y - 4, 8, 20); g.fillRect(x + 20, y + 10, 4, 4); g.fillRect(x - 8, y + 2, 4, 4); g.fillRect(x + 6, y + 18, 4, 8); }
                 g.fillStyle = String(wood); g.fillRect(0, D, W, H - D); g.fillStyle = String(Qt.lighter(wood, 1.2)); g.fillRect(0, D, W, 4);

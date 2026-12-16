@@ -27,6 +27,8 @@ Singleton {
     readonly property color warn: c.maroon
     readonly property color paper: c.paper ?? c.text        // light boxes (fields, speech bubbles) in both modes
     readonly property color shade: c.shade ?? c.crust       // plain backgrounds; crust itself is the outline ink
+    readonly property color drop: c.drop ?? c.crust         // the hard shadow under cards
+    readonly property color dim: c.dim ?? c.crust           // the veil behind a pop-up
     readonly property bool isLight: c.light === true
     readonly property color wash: isLight ? c.red : c.text     // faint fills: a pink wash in light mode (a plum wash greys the pink)
     readonly property bool light: (0.2126 * base.r + 0.7152 * base.g + 0.0722 * base.b) > 0.5

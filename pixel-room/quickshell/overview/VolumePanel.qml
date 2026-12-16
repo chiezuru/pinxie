@@ -37,7 +37,7 @@ CutePanel {
         Item {                                  // the radio around the dial
             x: 36; y: 26; width: 376; height: 272
             PixBox { anchors.fill: parent; radius: 30; u: 6; color: Qt.tint(Cute.surface0, Qt.alpha(Cute.pink, 0.15)); line: Cute.crust }
-            PixBox { x: 12; y: 12; width: parent.width - 24; height: parent.height - 24; radius: 22; u: 6; color: Qt.darker(Cute.surface0, 1.1) }
+            PixBox { x: 12; y: 12; width: parent.width - 24; height: parent.height - 24; radius: 22; u: 6; color: Cute.isLight ? Cute.candy("#b48ef0", 0.26) : Qt.darker(Cute.surface0, 1.1) }      // light: a lilac screen (darker() of near-white was grey)
             Repeater {                          // speaker holes, they shake with the sound
                 model: 2
                 Grid {
@@ -68,9 +68,9 @@ CutePanel {
 
     keys.Keys.onPressed: e => {
         e.accepted = true;
-        if (e.key === Qt.Key_Right || e.key === Qt.Key_Up) w.dialTo(w.vol + 0.05);
-        else if (e.key === Qt.Key_Left || e.key === Qt.Key_Down) w.dialTo(w.vol - 0.05);
-        else if (e.key === Qt.Key_M) { Cute.click(); w.mute(w.out); }
+        if (Vim.key(e, false) === Qt.Key_Right || Vim.key(e, false) === Qt.Key_Up) w.dialTo(w.vol + 0.05);
+        else if (Vim.key(e, false) === Qt.Key_Left || Vim.key(e, false) === Qt.Key_Down) w.dialTo(w.vol - 0.05);
+        else if (Vim.key(e, false) === Qt.Key_M) { Cute.click(); w.mute(w.out); }
         else e.accepted = false;
     }
 
@@ -99,7 +99,7 @@ CutePanel {
         }
         PixSprite {
             readonly property real a: (135 + 270 * w.vol) * Math.PI / 180
-            art: "heart"; c: dm.pressed ? 7 : 6; accent: Cute.text; body: Cute.accent
+            art: "heart"; c: dm.pressed ? 7 : 6; accent: Cute.isLight ? Cute.accent : Cute.text; body: Cute.accent
             x: Math.round((147 + Math.cos(a) * 123 - width / 2) / 2) * 2; y: Math.round((141 + Math.sin(a) * 123 - height / 2) / 2) * 2
         }
         MouseArea {

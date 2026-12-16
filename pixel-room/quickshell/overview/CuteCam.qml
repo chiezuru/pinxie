@@ -186,7 +186,7 @@ PanelWindow {
                 x: fits ? w.reel.x + (w.reel.width - width) / 2 : (parent.width - width) / 2
                 y: fits ? w.reel.y + (w.reel.height - height) / 2 : Math.max(20, (parent.height - height) / 2)
                 MouseArea { anchors.fill: parent }
-                PixBox { anchors.fill: parent; anchors.topMargin: 44; anchors.bottomMargin: -8; radius: 18; u: 6; color: Qt.alpha(Cute.shade, 0.6) }
+                PixBox { anchors.fill: parent; anchors.topMargin: 44; anchors.bottomMargin: -8; radius: 18; u: 6; color: Qt.alpha(Cute.drop, 0.6) }
                 PixBox { y: 36; width: parent.width; height: parent.height - 36; radius: 18; u: 6; color: "#2b1b24"; line: Cute.accent }
                 Item {                              // the clapper stick, up while you choose
                     x: 6; y: 6; width: parent.width - 12; height: 30

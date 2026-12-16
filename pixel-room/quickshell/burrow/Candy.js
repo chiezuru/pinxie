@@ -1,5 +1,5 @@
 .pragma library
-// Light mode for my pixel shells (same file in overview, burrow, cutelock, meter: keep them alike).
+// Light mode for my pixel shells (same file in overview, burrow, cutelock, meter, focus: keep them alike).
 // The apps' light palette uses deep inks; my pixel art instead wants a DARK outline colour (crust)
 // and bright candy fills, like in dark mode. So when the palette is light: crust becomes a plum ink,
 // and the six accents keep their hue but turn into candy tones (about 3:1 on the pink base and under the ink).
@@ -38,8 +38,10 @@ function shell(j) {
     var o = {};
     for (var k in j) o[k] = j[k];
     o.paper = j.text; o.shade = j.crust; o.light = false;      // paper: text boxes and bubbles; shade: plain backgrounds
+    o.drop = j.crust; o.dim = j.crust;                         // drop: hard shadow under cards · dim: the veil behind a pop-up
     if (!light(j.base)) return o;
-    o.paper = "#fffafc"; o.shade = "#fff4f8";               // near-white: tints toward it stay clean pastel (pink shade + teal = mud)
+    o.paper = "#fffafc"; o.shade = "#fff4f8";
+    o.drop = "#efb2cd"; o.dim = "#4a1638";                 // light: a rose shadow (white shadows vanish) and a plum veil (a white one washes everything out)               // near-white: tints toward it stay clean pastel (pink shade + teal = mud)
     // the apps' light accents are deep inks for text; my pixel art uses the palette's pastel fills (modes/light/colors.json "pastel")
     if (j.pastel) for (var p in j.pastel) if (p in o) o[p] = j.pastel[p];
     delete o.pastel;

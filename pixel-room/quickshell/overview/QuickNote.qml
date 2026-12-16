@@ -23,7 +23,7 @@ Pop {
     }
     readonly property int hour: new Date().getHours()
     readonly property var sky: hour < 5 || hour >= 19 ? ["#1f1a3d", "#2d2552"] : hour < 7 || hour >= 17 ? ["#c96f9a", "#ffb08a"] : ["#7fb7ee", "#bfe0fa"]
-    readonly property color desk: Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.58))
+    readonly property color desk: Cute.isLight ? Cute.floorLight : Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.58))
     readonly property color body: Cute.mint
     property int mood: 0
     property string state_: ""          // "" | saved | failed
@@ -181,9 +181,10 @@ Pop {
 
     back: [
         Canvas {                            // wall and desk
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
             anchors.fill: parent; renderStrategy: Canvas.Immediate
             onPaint: {
-                let g = getContext("2d"), W = width, H = height, D = 53 + 312, wall = Qt.tint("#a8566a", Qt.alpha(Cute.shade, 0.6)); g.clearRect(0, 0, W, H);
+                let g = getContext("2d"), W = width, H = height, D = 53 + 312, wall = Cute.isLight ? Cute.candy("#9d72ec", 0.3) : Qt.tint("#a8566a", Qt.alpha(Cute.shade, 0.6)); g.clearRect(0, 0, W, H);      // light: lilac study wall (was dusty rose)
                 g.fillStyle = String(wall); g.fillRect(0, 0, W, D);
                 g.fillStyle = String(Qt.lighter(wall, 1.12));
                 for (let y = 0, r = 0; y < D; y += 28, r++) for (let x = r % 2 * 28; x < W; x += 56) { g.fillRect(x + 8, y + 8, 4, 12); g.fillRect(x + 4, y + 12, 12, 4); }      // little plus signs

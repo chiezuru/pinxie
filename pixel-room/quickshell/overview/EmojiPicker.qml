@@ -15,7 +15,7 @@ Pop {
     property int lean: 0                    // joystick: -1 left, 1 right
     Timer { id: upright; interval: 170; onTriggered: p.lean = 0 }
     function nudge(dir) { lean = dir; upright.restart(); if (dir < 0) grid.moveCurrentIndexLeft(); else grid.moveCurrentIndexRight(); }
-    readonly property color cab: Qt.tint("#8a5fb8", Qt.alpha(Cute.shade, 0.5))
+    readonly property color cab: Cute.isLight ? Cute.candy("#9d72ec", 0.5) : Qt.tint("#8a5fb8", Qt.alpha(Cute.shade, 0.5))
     readonly property var kinds: [["😀", "😀"], ["👋", "👋"], ["🐵", "🐰"], ["🍇", "🍓"], ["🌍", "🏠"], ["🎃", "🎮"], ["👓", "💡"], ["🏧", "💟"], ["🏁", "🚩"]]     // first emoji of each kind, its button
     function jump(first) {                  // straight to a kind of emoji
         if (tab) tab = 0;
@@ -27,16 +27,17 @@ Pop {
     }
     // a capsule as a tiny picture, so a whole pile costs almost nothing
     function ball(c, lit) {
-        let n = 13, out = "", q = v => String(v), dark = q(Qt.darker(c, 1.7)), put = (x, y, f, a) => out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + f + '" fill-opacity="' + a + '"/>';
+        let n = 13, out = "", q = v => String(v), dark = q(Qt.darker(c, Cute.isLight ? 1.25 : 1.7)), put = (x, y, f, a) => out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + f + '" fill-opacity="' + a + '"/>';
         for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
             let d = Math.hypot(x - 6, y - 6); if (d > 6.6) continue;
             if (d > 5.6) put(x, y, lit ? "#fff6fa" : dark, 1);
             else if (y === 8) put(x, y, dark, 0.9);
-            else if (y > 8) put(x, y, q(x > 8 ? Qt.darker(c, 1.15) : c), 1);
+            else if (y > 8) { let b = Cute.isLight ? Qt.tint(c, Qt.alpha("#ffffff", 0.3)) : c; put(x, y, q(x > 8 ? Qt.darker(b, 1.1) : b), 1); }
             else put(x, y, "#ffffff", x < 4 && y < 4 ? 0.6 : 0.2);
         }
         return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13" shape-rendering="crispEdges">' + out + '</svg>');
     }
+    readonly property color frame: Qt.darker(Cute.accent, Cute.isLight ? 1.35 : 1.9)      // the machine's dark edges
     readonly property var inks: [Cute.accent, Cute.butter, Cute.mauve, Cute.mint, Cute.peach]
     readonly property var balls: inks.map(c => ball(c, false))
     readonly property var lits: inks.map(c => ball(c, true))
@@ -114,14 +115,14 @@ Pop {
                 onTextChanged: if (p.open) p.refresh()
                 Keys.onPressed: e => {
                     e.accepted = true;
-                    if (e.key === Qt.Key_Escape) { if (text) text = ""; else p.close(); }
+                    if (Vim.key(e, true) === Qt.Key_Escape) { if (text) text = ""; else p.close(); }
                     else if (p.copied) return;
-                    else if (e.key === Qt.Key_Tab) p.swap();
-                    else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) p.copy(grid.currentIndex);
-                    else if (e.key === Qt.Key_Right) p.nudge(1);
-                    else if (e.key === Qt.Key_Left) p.nudge(-1);
-                    else if (e.key === Qt.Key_Down) grid.moveCurrentIndexDown();
-                    else if (e.key === Qt.Key_Up) grid.moveCurrentIndexUp();
+                    else if (Vim.key(e, true) === Qt.Key_Tab) p.swap();
+                    else if (Vim.key(e, true) === Qt.Key_Return || Vim.key(e, true) === Qt.Key_Enter) p.copy(grid.currentIndex);
+                    else if (Vim.key(e, true) === Qt.Key_Right) p.nudge(1);
+                    else if (Vim.key(e, true) === Qt.Key_Left) p.nudge(-1);
+                    else if (Vim.key(e, true) === Qt.Key_Down) grid.moveCurrentIndexDown();
+                    else if (Vim.key(e, true) === Qt.Key_Up) grid.moveCurrentIndexUp();
                     else e.accepted = false;
                 }
                 Text { visible: !parent.text; text: "search…  (cat, love, sedih, makan)"; color: Qt.alpha(p.theme.cSub, 0.6); font: parent.font }
@@ -137,16 +138,17 @@ Pop {
     Item {                                  // the glass box
         id: box
         width: parent.width; height: 348
-        Rectangle { anchors.fill: parent; color: Qt.darker(Cute.accent, 1.9) }
+        Rectangle { anchors.fill: parent; color: p.frame }
         Rectangle { x: 4; y: 4; width: parent.width - 8; height: parent.height - 8; color: Cute.accent }
         Rectangle { x: 4; y: 4; width: parent.width - 8; height: 4; color: Cute.pink }
-        Rectangle { x: 12; y: 12; width: parent.width - 24; height: parent.height - 24; color: Qt.darker(Cute.accent, 1.9) }
+        Rectangle { x: 12; y: 12; width: parent.width - 24; height: parent.height - 24; color: p.frame }
         Item {
             id: glass
             x: 16; y: 16; width: parent.width - 32; height: parent.height - 32; clip: true
             Canvas {                        // back wall: checks that get darker towards the bottom
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
                 anchors.fill: parent; renderStrategy: Canvas.Immediate
-                onPaint: { let g = getContext("2d"); for (let y = 0; y < height; y += 32) for (let x = 0; x < width; x += 32) { g.fillStyle = String((Cute.isLight ? Qt.tint((x + y) / 32 % 2 ? "#eee3fa" : "#e6d8f7", Qt.rgba(0.63, 0.45, 0.9, y / height * 0.18)) : Qt.tint((x + y) / 32 % 2 ? "#4a3a66" : "#54426f", Qt.rgba(0.1, 0.04, 0.12, y / height * 0.55)))); g.fillRect(x, y, 32, 32); } }
+                onPaint: { let g = getContext("2d"); for (let y = 0; y < height; y += 32) for (let x = 0; x < width; x += 32) { g.fillStyle = String((Cute.isLight ? Qt.tint((x + y) / 32 % 2 ? "#fff0f7" : "#ffe1ef", Qt.rgba(0.95, 0.5, 0.75, y / height * 0.2)) : Qt.tint((x + y) / 32 % 2 ? "#4a3a66" : "#54426f", Qt.rgba(0.1, 0.04, 0.12, y / height * 0.55)))); g.fillRect(x, y, 32, 32); } }
             }
             GridView {
                 id: grid
@@ -183,7 +185,7 @@ Pop {
                     }
                 }
             }
-            Rectangle { y: 0; width: parent.width; height: 34; color: Qt.rgba(0.14, 0.06, 0.16, 0.5) }
+            Rectangle { y: 0; width: parent.width; height: 34; color: Qt.rgba(0.14, 0.06, 0.16, Cute.isLight ? 0.12 : 0.5) }
             Rectangle { y: 6; width: parent.width; height: 6; color: Cute.mauve }
             Rectangle { y: 10; width: parent.width; height: 2; color: Qt.darker(Cute.mauve, 1.4) }
             Item {                          // the claw
@@ -250,7 +252,7 @@ Pop {
                     required property int index
                     width: 34.6; height: 32
                     transform: Hop { press: km.pressed; high: 4 }
-                    PixBox { width: 34; height: 32; y: 2; radius: 8; u: 4; color: Qt.darker(p.inks[index % 5], 1.8) }
+                    PixBox { width: 34; height: 32; y: 2; radius: 8; u: 4; color: Qt.darker(p.inks[index % 5], Cute.isLight ? 1.3 : 1.8) }
                     PixBox { width: 34; height: 30; radius: 8; u: 4; color: km.containsMouse ? "#fff6fa" : p.inks[index % 5] }
                     Text { x: 17 - width / 2; y: 15 - height / 2; text: parent.modelData[1]; font.pixelSize: 16 }
                     MouseArea { id: km; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Cute.click(); p.jump(parent.modelData[0]); } }
@@ -261,16 +263,16 @@ Pop {
         Item {                              // the big button
             x: 444; y: 6; width: 64; height: 68
             transform: Hop { press: gm.pressed; high: 4 }
-            PixBox { y: 6; width: 64; height: 64; radius: 32; u: 4; color: Qt.darker(Cute.peach, 1.9) }
+            PixBox { y: 6; width: 64; height: 64; radius: 32; u: 4; color: Qt.darker(Cute.peach, Cute.isLight ? 1.3 : 1.9) }
             PixBox { y: p.copied ? 4 : 0; width: 64; height: 64; radius: 32; u: 4; color: gm.containsMouse ? "#fff6fa" : Cute.peach
                 Text { anchors.centerIn: parent; text: "grab"; color: Cute.crust; font { family: p.theme.font; pixelSize: 16 } } }
             MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: p.copy(grid.currentIndex) }
         }
         Item {                              // prize door, with the last one you took
             x: 522; width: 82; height: 80
-            Rectangle { anchors.fill: parent; color: Qt.darker(Cute.accent, 1.9) }
+            Rectangle { anchors.fill: parent; color: p.frame }
             Rectangle { anchors { fill: parent; margins: 4 } color: Cute.accent }
-            Rectangle { x: 10; y: 10; width: 62; height: 60; color: Cute.crust }
+            Rectangle { x: 10; y: 10; width: 62; height: 60; color: Cute.isLight ? Cute.candy(Cute.mauve, 0.3) : Cute.crust }
             Image { x: 15; y: 17; width: 52; height: 52; visible: !!p.recent.emoji[0]; source: p.balls[2]; sourceSize: Qt.size(104, 104); smooth: false }
             Text { x: 41 - width / 2; y: 41 - height / 2; text: p.recent.emoji[0] ?? ""; font.pixelSize: 26 }
             Rectangle { x: 10; y: 10; width: 62; height: 14; color: Qt.alpha(Cute.pink, 0.35) }
@@ -279,6 +281,7 @@ Pop {
 
     back: [
         Canvas {                            // the cabinet
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
             anchors.fill: parent; renderStrategy: Canvas.Immediate
             onPaint: {
                 let g = getContext("2d"), W = width, H = height; g.clearRect(0, 0, W, H);
@@ -290,8 +293,8 @@ Pop {
         },
         Item {                              // the sign, with running lights
             x: p.cardWidth / 2 - 130; y: -18; width: 260; height: 60
-            PixBox { anchors.fill: parent; radius: 16; u: 4; color: Cute.accent; line: Qt.darker(Cute.accent, 1.9) }
-            PixBox { x: 18; y: 16; width: parent.width - 36; height: 28; radius: 8; u: 4; color: Cute.crust }
+            PixBox { anchors.fill: parent; radius: 16; u: 4; color: Cute.accent; line: p.frame }
+            PixBox { x: 18; y: 16; width: parent.width - 36; height: 28; radius: 8; u: 4; color: Cute.isLight ? Qt.darker(Cute.mauve, 1.2) : Cute.crust }
             Text { anchors.centerIn: parent; text: p.tab === 0 ? "* emoji *" : "* kaomoji *"; color: p.beat % 4 ? Cute.butter : "#fff6fa"; font { family: p.theme.font; pixelSize: 19 } }
             Repeater {
                 model: 26

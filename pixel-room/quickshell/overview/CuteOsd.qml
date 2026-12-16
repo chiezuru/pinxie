@@ -98,7 +98,7 @@ Scope {
                         transform: Scale { origin.x: width / 2; xScale: index ? -1 : 1 }
                     }
                 }
-                PixBox { anchors.fill: parent; anchors.topMargin: 5; anchors.bottomMargin: -5; radius: 22; u: 4; color: Qt.alpha(Cute.shade, 0.7) }
+                PixBox { anchors.fill: parent; anchors.topMargin: 5; anchors.bottomMargin: -5; radius: 22; u: 4; color: Qt.alpha(Cute.drop, 0.7) }
                 PixBox { anchors.fill: parent; radius: 22; u: 4; color: Cute.base }
                 Row {
                     id: row

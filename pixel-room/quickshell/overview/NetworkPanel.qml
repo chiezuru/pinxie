@@ -117,8 +117,26 @@ CutePanel {
         if (joining) return;
         if (x.known || isOpen(x)) { asking = null; x.connect(); } else asking = x;
     }
-    keys.Keys.onLeftPressed: if (w.blue) w.flip(false)
-    keys.Keys.onRightPressed: if (!w.blue) w.flip(true)
+    // keyboard: ← → (h l) Wi-Fi / Bluetooth · ↑ ↓ (k j) choose a planet or ship · Enter joins it
+    property int pick: -1
+    onAroundChanged: if (pick >= around.length) pick = around.length - 1
+    function choose(d) {
+        let n = around.length; if (!n) return;
+        pick = pick < 0 ? (d > 0 ? 0 : n - 1) : (pick + d + n) % n;
+        let x = around[pick]; tip = (x.name || x.address) + ": Enter to " + (x.connected ? "disconnect" : blue && !x.paired ? "pair" : "join");
+        Cute.sfx("tick");
+    }
+    keys.Keys.onPressed: e => {
+        if (w.asking || w.code) return;                       // a password box (or a pairing code) has the keys
+        let k = Vim.key(e, false);
+        if (k === Qt.Key_Left) { if (w.blue) { w.flip(false); w.pick = -1; } }
+        else if (k === Qt.Key_Right) { if (!w.blue) { w.flip(true); w.pick = -1; } }
+        else if (k === Qt.Key_Down) w.choose(1);
+        else if (k === Qt.Key_Up) w.choose(-1);
+        else if ((k === Qt.Key_Return || k === Qt.Key_Enter) && w.pick >= 0 && w.around[w.pick]) { w.tip = ""; w.tap(w.around[w.pick]); }
+        else return;
+        e.accepted = true;
+    }
 
     readonly property real cx: bodyW / 2
     readonly property real cy: 196
@@ -235,6 +253,7 @@ CutePanel {
                 readonly property real a: w.turn + Math.PI * 2 * index / Math.max(1, w.around.length) + 0.5
                 readonly property real reach: 1.02 - sig * 0.14
                 readonly property bool linked: modelData.connected
+                readonly property bool chosen: w.pick === index
                 readonly property bool working: w.blue ? modelData.pairing || modelData.state === BluetoothDeviceState.Connecting || modelData.state === BluetoothDeviceState.Disconnecting : modelData.stateChanging
                 readonly property color hue: [Cute.mauve, Cute.peach, Cute.butter, Cute.pink, Cute.mint, Cute.accent][Math.max(0, index) % 6]
                 property real pop: 0
@@ -268,14 +287,14 @@ CutePanel {
                 Component.onDestruction: if (pm.containsMouse) sky.busy--
                 Canvas {                // planet
                     id: ball
-                    readonly property int n: 9 + Math.round(pl.sig * 2) * 2 + (pm.containsMouse ? 2 : 0)
+                    readonly property int n: 9 + Math.round(pl.sig * 2) * 2 + (pm.containsMouse || pl.chosen ? 2 : 0)
                     readonly property bool ringed: pl.index % 3 === 1
-                    readonly property string key: [n, pl.hue, ringed, pl.linked || w.asking === pl.modelData, w.spin].join()
+                    readonly property string key: [n, pl.hue, ringed, pl.linked || w.asking === pl.modelData || pl.chosen, w.spin].join()
                     width: 76; height: 76; x: -38 + (pl.hold > 0 ? (pl.lit % 2 ? 2 : -2) : 0); y: -38       // trembles while held
                     transform: Hop { id: hop }
                     onKeyChanged: requestPaint()
                     onPaint: {
-                        let g = getContext("2d"), c = 4, m = 9, r = n / 2, sel = pl.linked || w.asking === pl.modelData;
+                        let g = getContext("2d"), c = 4, m = 9, r = n / 2, sel = pl.linked || w.asking === pl.modelData || pl.chosen;
                         let tones = [Qt.lighter(pl.hue, 1.12), pl.hue, Qt.darker(pl.hue, 1.22), Qt.darker(pl.hue, 1.5)].map(String), band = String(Qt.lighter(pl.hue, 1.25)), ink = String(Cute.text);
                         g.clearRect(0, 0, width, height);
                         for (let y = 0; y < 19; y++)
@@ -300,7 +319,7 @@ CutePanel {
                     y: pl.hold > 0 || pl.working ? 50 : ball.n * 2 + 6; x: -width / 2; width: Math.min(implicitWidth, 130)
                     elide: Text.ElideRight; textFormat: Text.PlainText
                     text: pl.working ? "one moment…" : pl.modelData.name || pl.modelData.address
-                    color: pm.containsMouse || pl.linked ? Cute.text : Cute.subtext
+                    color: pm.containsMouse || pl.linked || pl.chosen ? Cute.text : Cute.subtext
                     font { family: Cute.font; pixelSize: 14 }
                 }
                 MouseArea { id: pm; x: -38; y: -34; width: 76; height: 84; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onContainsMouseChanged: { sky.busy += containsMouse ? 1 : -1; w.tip = containsMouse ? what() : ""; if (!containsMouse) pl.letGo(); }
@@ -418,7 +437,7 @@ CutePanel {
                     transform: Hop { id: shop }
                     property bool flame: false
                     Timer { running: w.shown && (sh.moving || sh.linked); repeat: true; interval: 140; onTriggered: hull.flame = !hull.flame }
-                    readonly property string key: [sh.hue, sh.facesLeft, flame, sh.moving || sh.linked, sm.containsMouse, sh.linked].join()
+                    readonly property string key: [sh.hue, sh.facesLeft, flame, sh.moving || sh.linked, sm.containsMouse || w.pick === sh.index, sh.linked].join()
                     onKeyChanged: requestPaint()
                     onPaint: {
                         let g = getContext("2d"), c = 4; g.clearRect(0, 0, width, height);
@@ -433,7 +452,7 @@ CutePanel {
                                  "...obddbooooooo.....",
                                  "...obbbbo...........",
                                  "....oooo............"];
-                        let col = { o: String(Qt.darker(sh.hue, 2.2)), b: String(sm.containsMouse ? Qt.lighter(sh.hue, 1.1) : sh.hue), w: String(Qt.tint(Cute.shade, Qt.alpha(sh.hue, 0.25))), d: String(Qt.darker(sh.hue, 1.3)), l: "#fff6fa" };
+                        let col = { o: String(Qt.darker(sh.hue, 2.2)), b: String(sm.containsMouse || w.pick === sh.index ? Qt.lighter(sh.hue, 1.1) : sh.hue), w: String(Qt.tint(Cute.shade, Qt.alpha(sh.hue, 0.25))), d: String(Qt.darker(sh.hue, 1.3)), l: "#fff6fa" };
                         let ox = 2;
                         for (let y = 0; y < R.length; y++) for (let x = 0; x < 20; x++) {
                             let k = R[y][x]; if (k === ".") continue;
@@ -459,7 +478,7 @@ CutePanel {
                         anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(implicitWidth, 130)
                         elide: Text.ElideRight; textFormat: Text.PlainText
                         text: sh.working ? "one moment…" : sh.modelData.name || sh.modelData.address
-                        color: sm.containsMouse || sh.linked ? Cute.text : Cute.subtext
+                        color: sm.containsMouse || sh.linked || w.pick === sh.index ? Cute.text : Cute.subtext
                         font { family: Cute.font; pixelSize: 14 }
                     }
                     Row {                       // fuel gauge = battery
@@ -496,7 +515,7 @@ CutePanel {
             x: w.cx - width / 2; y: w.cy + 34
             Text { anchors.horizontalCenter: parent.horizontalCenter; textFormat: Text.PlainText; width: Math.min(implicitWidth, 210); elide: Text.ElideRight; color: Cute.text; font { family: Cute.font; pixelSize: 19 }
                 text: !w.power ? "sleeping" : w.blue ? "mothership" : w.here ? w.here.name : "not connected" }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; color: w.hue; font { family: Cute.font; pixelSize: 13 }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; color: Cute.isLight ? Qt.darker(w.hue, 1.9) : w.hue; font { family: Cute.font; pixelSize: 13 }
                 text: w.note || w.tip || (!w.power ? "zzZ" : w.blue ? (w.bt.discovering ? "radar on, looking for ships…" : !w.around.length ? "no ships yet, press the magnifier!" : w.around.filter(d => d.connected).length ? w.around.filter(d => d.connected).length + " docked · hold a ship to undock" : "hold a ship to dock it") : w.here ? "connected · " + Math.round(w.here.signalStrength * 100) + "%" : w.around.length ? "pick a planet!" : "looking around…") }
         }
     }
@@ -546,7 +565,7 @@ CutePanel {
             if (pw.text.length < 8) return; Cute.click(); w.mine[n.name] = true; w.note = ""; n.connectWithPsk(pw.text); w.asking = null; w.focusSoon();
         }
         function stay(e, f) {               // a half-typed name or password stays: these don't reach the panel
-            let k = e.key;
+            let k = Vim.key(e, true);
             if (ask.two && (k === Qt.Key_Tab || k === Qt.Key_Backtab)) { (f === user ? pw : user).forceActiveFocus(); e.accepted = true; return; }
             e.accepted = k === Qt.Key_Tab || k === Qt.Key_Backtab || (k === Qt.Key_Left && f.cursorPosition === 0) || (k === Qt.Key_Right && f.cursorPosition === f.text.length);
         }

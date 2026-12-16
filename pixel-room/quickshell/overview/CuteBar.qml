@@ -2,7 +2,7 @@
 // Left: Pac-Man eats his way to the workspace you're on (only the ones with windows), ghosts are Alt+Z / A / X, then the song.
 // Middle: weather, the clock on hover. Right: tray, notifications, battery (the rest has hotkeys).
 // Beside the tray lives Mochi the capybara: naps when I'm away, runs when the processor is busy, frets when the battery is low.
-// Super+A hides it:  qs -c overview ipc call bar autohide
+// Super+Alt+B hides it:  qs -c overview ipc call bar autohide
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -134,7 +134,7 @@ Scope {
         property alias gap: r.spacing
         property real pad: 8
         width: r.width + pad * 2; height: 33; radius: 15; u: 3
-        color: Qt.alpha(Cute.base, 0.95)
+        color: Cute.isLight ? Qt.alpha(Cute.mantle, 0.97) : Qt.alpha(Cute.base, 0.95)      // light: clearly pink, not white
         Row { id: r; x: parent.pad; height: parent.height; spacing: 6 }
     }
     component Words: Text { color: Cute.text; textFormat: Text.PlainText; font { family: Cute.font; pixelSize: 15 } }
@@ -161,7 +161,7 @@ Scope {
         PixBox {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             width: 27; height: 27; radius: 13; u: 3
-            color: b.lit ? b.over ? Qt.lighter(b.tint, 1.08) : b.tint : b.over ? Cute.surface1 : Cute.surface0
+            color: b.lit ? b.over ? Qt.lighter(b.tint, 1.08) : b.tint : b.over ? (Cute.isLight ? Cute.surface2 : Cute.surface1) : (Cute.isLight ? Cute.surface1 : Cute.surface0)
             transform: Hop { press: m.pressed; high: 3 }
             PixIcon { anchors.centerIn: parent; icon: b.icon; size: 16; color: b.lit ? Cute.crust : Cute.subtext }
         }
@@ -259,7 +259,7 @@ Scope {
                                 readonly property bool out: bar.secretOpen === modelData[0]
                                 visible: out || (bar.secret[modelData[0]] ?? 0) > 0
                                 width: 26; height: 33
-                                PixSprite { art: "boo"; c: 2; body: g.modelData[1]; opacity: g.out || gm.containsMouse ? 1 : 0.6; x: 6; y: g.out ? 5 : 8; transform: Hop { press: gm.pressed; high: 3 } }
+                                PixSprite { art: "boo"; c: 2; body: g.modelData[1]; opacity: g.out || gm.containsMouse ? 1 : Cute.isLight ? 0.85 : 0.6; x: 6; y: g.out ? 5 : 8; transform: Hop { press: gm.pressed; high: 3 } }
                                 Rectangle { visible: g.out; x: 12; y: 26; width: 6; height: 2; color: g.modelData[1] }
                                 MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bar.peekaboo(g.modelData[0]) }
                             }
@@ -394,7 +394,7 @@ Scope {
                                 width: 22; height: 22
                                 opacity: tm.containsMouse ? 1 : 0.85
                                 transform: Hop { press: tm.pressed; high: 3 }
-                                layer { enabled: true; effect: MultiEffect { saturation: -0.35; colorization: 0.45; colorizationColor: Cute.pink; brightness: 0.05 } }
+                                layer { enabled: !Cute.isLight; effect: MultiEffect { saturation: -0.35; colorization: 0.45; colorizationColor: Cute.pink; brightness: 0.05 } }      // light: no tint, the apps keep their own colours (washed otherwise)
                                 Image { layer { enabled: true; smooth: false; textureSize: Qt.size(22, 22) } anchors.fill: parent; source: t.modelData.icon; sourceSize: Qt.size(44, 44); fillMode: Image.PreserveAspectFit }
                             }
                             MouseArea {
@@ -425,14 +425,14 @@ Scope {
                                 Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                                 Words { id: cw; x: 4; anchors.verticalCenter: parent.verticalCenter; color: Cute.subtext; text: cell.more }
                             }
+                            PixSprite { visible: bar.plugged; anchors.verticalCenter: parent.verticalCenter; art: "bolt"; c: 2; accent: cell.tint }      // charging: the bolt sits beside the battery
                             Item {
                                 width: 32; height: 16; anchors.verticalCenter: parent.verticalCenter
-                                PixBox { width: 28; height: 16; radius: 4; u: 2; color: Cute.surface1 }
-                                Rectangle { x: 28; y: 5; width: 2; height: 6; color: Cute.surface1 }
-                                Repeater { model: 5; Rectangle { required property int index; visible: !bar.plugged && bar.charge * 5 > index + 0.1; x: 4 + index * 4; y: 4; width: 4; height: 8; color: cell.tint } }
-                                PixSprite { visible: bar.plugged; anchors.centerIn: parent; anchors.horizontalCenterOffset: -2; art: "bolt"; c: 2; accent: cell.tint }
+                                PixBox { width: 28; height: 16; radius: 4; u: 2; color: Cute.isLight ? Cute.paper : Cute.surface1; line: Cute.isLight ? Cute.subtext : "transparent" }
+                                Rectangle { x: 28; y: 5; width: 2; height: 6; color: Cute.isLight ? Cute.subtext : Cute.surface1 }
+                                Repeater { model: 5; Rectangle { required property int index; visible: bar.charge * 5 > index + 0.1; x: 4 + index * 4; y: 4; width: 4; height: 8; color: cell.tint } }
                             }
-                            Words { anchors.verticalCenter: parent.verticalCenter; text: Math.round(bar.charge * 100); color: cell.tint }
+                            Words { anchors.verticalCenter: parent.verticalCenter; text: Math.round(bar.charge * 100); color: Cute.isLight ? Cute.text : cell.tint }      // light: a pastel number on a pale pill can't be read
                         }
                         MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Panels.toggle("system") }
                     }

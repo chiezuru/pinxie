@@ -169,14 +169,14 @@ Pop {
             onTextChanged: if (p.open) { p.files = []; p.refresh(); if (text.trim().length > 2 && text.trim()[0] !== ">") look.restart(); else look.stop(); }
             Keys.onPressed: e => {
                 e.accepted = true;
-                if (e.key === Qt.Key_Escape) p.close();
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) p.pick();
-                else if (e.key === Qt.Key_Down) { if (p.home) p.climb(false); else p.move(1); }
-                else if (e.key === Qt.Key_Up) { if (p.home) p.climb(true); else p.move(-1); }
-                else if (e.key === Qt.Key_Tab) p.move(1);
-                else if (e.key === Qt.Key_Backtab) p.move(-1);
-                else if (p.home && e.key === Qt.Key_Right) p.move(1);
-                else if (p.home && e.key === Qt.Key_Left) p.move(-1);
+                if (Vim.key(e, true) === Qt.Key_Escape) p.close();
+                else if (Vim.key(e, true) === Qt.Key_Return || Vim.key(e, true) === Qt.Key_Enter) p.pick();
+                else if (Vim.key(e, true) === Qt.Key_Down) { if (p.home) p.climb(false); else p.move(1); }
+                else if (Vim.key(e, true) === Qt.Key_Up) { if (p.home) p.climb(true); else p.move(-1); }
+                else if (Vim.key(e, true) === Qt.Key_Tab) p.move(1);
+                else if (Vim.key(e, true) === Qt.Key_Backtab) p.move(-1);
+                else if (p.home && Vim.key(e, true) === Qt.Key_Right) p.move(1);
+                else if (p.home && Vim.key(e, true) === Qt.Key_Left) p.move(-1);
                 else e.accepted = false;
             }
             Text { visible: !parent.text; text: "an app, a file, 12 x 8, > command"; color: Qt.alpha(p.theme.cSub, 0.6); font: parent.font }
@@ -313,7 +313,7 @@ Pop {
             onPaint: {
                 let g = getContext("2d"), W = width, H = height, r0 = 77, rnd = () => (r0 = (r0 * 1103 + 377) % 2833) / 2833;
                 g.clearRect(0, 0, W, H);
-                let tone = Cute.isLight ? ["#e9dcf6", "#eedcf4", "#f2ddf0", "#f6dfec", "#f9e2ea", "#fbe7ee"] : [0, 1, 2, 3, 4, 5].map(i => String(Qt.tint(Qt.tint(Cute.shade, Qt.alpha("#1f2a5a", 0.55)), Qt.alpha(Qt.tint(Cute.base, Qt.alpha("#5a4a9a", 0.35)), i / 5)))), band = H / tone.length;       // pastel dawn sky in light mode
+                let tone = Cute.isLight ? ["#c9d9fb", "#d6d3fa", "#e2cff7", "#efcdf1", "#f8d0e6", "#fddbe6"] : [0, 1, 2, 3, 4, 5].map(i => String(Qt.tint(Qt.tint(Cute.shade, Qt.alpha("#1f2a5a", 0.55)), Qt.alpha(Qt.tint(Cute.base, Qt.alpha("#5a4a9a", 0.35)), i / 5)))), band = H / tone.length;       // pastel dawn sky in light mode
                 for (let i = 0; i < tone.length; i++) {
                     g.fillStyle = tone[i]; g.fillRect(0, Math.floor(i * band / 4) * 4, W, H);
                     if (i) for (let k = 0; k < 2; k++) for (let x = k * 4; x < W; x += 8 + k * 8) g.fillRect(x, Math.floor(i * band / 4) * 4 - 4 - k * 4, 4, 4);       // dithered edges

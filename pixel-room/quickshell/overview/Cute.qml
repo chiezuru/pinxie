@@ -19,6 +19,9 @@ Singleton {
     readonly property color mantle: c.mantle ?? "#3f2531"
     readonly property color surface0: c.surface0
     readonly property color surface1: c.surface1
+    readonly property color surface2: c.surface2 ?? c.surface1
+    function candy(c, a) { return Qt.tint("#ffffff", Qt.alpha(c, a)); }      // a clean pastel: colour c at strength a on white (light-mode walls and fills)
+    readonly property color floorLight: candy("#ffa36b", 0.5)                // the apricot floor of every light-mode room
     readonly property color overlay0: c.overlay0
     readonly property color text: c.text
     readonly property color subtext: c.subtext0
@@ -31,6 +34,8 @@ Singleton {
     readonly property color warn: c.maroon
     readonly property color paper: c.paper ?? c.text        // light boxes (fields, speech bubbles) in both modes
     readonly property color shade: c.shade ?? c.crust       // plain backgrounds; crust itself is the outline ink
+    readonly property color drop: c.drop ?? c.crust         // the hard shadow under cards
+    readonly property color dim: c.dim ?? c.crust           // the veil behind a pop-up
     readonly property bool isLight: c.light === true
     readonly property color wash: isLight ? c.red : c.text     // faint fills: a pink wash in light mode (a plum wash greys the pink)
 

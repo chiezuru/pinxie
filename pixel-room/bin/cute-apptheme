@@ -18,6 +18,11 @@ m = dict(surface_container_lowest=c["base"], surface_container_low=c["mantle"], 
          surface_tint=c["blue"], source_color=c["blue"], primary=c["blue"], primary_container=c["sapphire"], secondary=c["green"], secondary_container=c["yellow"],
          tertiary=c["peach"], tertiary_container=c["pink"], error=c["red"], error_container=c["maroon"], primary_fixed=c["sapphire"], secondary_fixed=c["yellow"],
          tertiary_fixed=c["pink"], primary_fixed_dim=c["blue"], secondary_fixed_dim=c["green"], tertiary_fixed_dim=c["peach"], inverse_primary=c["mauve"])
+if mode == "light":     # light mode has real hues (blue is blue): keep pink the main colour, the others as colourful helpers
+    m.update(primary=c["red"], surface_tint=c["red"], source_color=c["red"], primary_container=c["pink"], primary_fixed=c["pink"],
+             primary_fixed_dim=c["red"], secondary=c["mauve"], secondary_container=c["surface2"], secondary_fixed=c["mauve"],
+             secondary_fixed_dim=c["blue"], tertiary=c["teal"], tertiary_container=c["peach"], tertiary_fixed=c["peach"],
+             tertiary_fixed_dim=c["teal"], inverse_primary=c["blue"], outline=c["overlay0"])
 for r in ("primary", "secondary", "tertiary", "error"):
     m["on_" + r] = on(m[r]); m["on_" + r + "_container"] = on(m[r + "_container"])
 for r in ("primary", "secondary", "tertiary"):
@@ -35,4 +40,14 @@ try:
     print("apps coloured" + (" (trouble: " + ", ".join(str(a.get("id")) + " " + str(a.get("error")) for a in bad) + ")" if bad else ""))
 except Exception:
     print(out or r.stderr.strip()[:300])
+if mode == "light":     # the terminal: real, readable colours on the pink paper, and a pink selection (not gold)
+    k = H + "/.config/kitty/themes/cute.conf"
+    if os.path.exists(k):
+        t = dict(background=c["crust"], selection_background=c["surface2"], selection_foreground=c["text"], cursor=c["red"], cursor_text_color=c["surface0"],
+                 color0=c["subtext1"], color8=c["overlay1"], color1=c["red"], color9=c["maroon"], color2=c["green"], color10=c["teal"],
+                 color3=c["yellow"], color11=c["peach"], color4=c["blue"], color12=c["sapphire"], color5=c["pink"], color13=c["mauve"],
+                 color6=c["teal"], color14=c["sapphire"], color7=c["overlay2"], color15=c["subtext0"], url_color=c["blue"])
+        lines = [l for l in open(k).read().splitlines() if l.split(" ")[0] not in t]
+        open(k, "w").write("\n".join(lines + [f"{a:<24}{b}" for a, b in t.items()]) + "\n")
+        subprocess.run(["sh", "-c", "pkill -USR1 -x kitty; pkill -USR1 -x .kitty-wrapped; true"])
 sys.exit(r.returncode)

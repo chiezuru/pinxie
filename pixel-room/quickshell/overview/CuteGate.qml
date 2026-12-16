@@ -79,7 +79,7 @@ Scope {
                 x: (parent.width - width) / 2 + shake.dx; y: (parent.height - height) / 2 - 30 + (1 - win.f) * 24
                 opacity: win.f; scale: 0.95 + 0.05 * win.f
                 MouseArea { anchors.fill: parent }
-                PixBox { anchors.fill: parent; anchors.topMargin: 10; anchors.bottomMargin: -10; radius: 30; u: 6; color: Qt.alpha(Cute.shade, 0.75) }
+                PixBox { anchors.fill: parent; anchors.topMargin: 10; anchors.bottomMargin: -10; radius: 30; u: 6; color: Qt.alpha(Cute.drop, 0.75) }
                 PixBox { id: shape; anchors.fill: parent; radius: 30; u: 6; color: Cute.base }
                 Canvas {                    // a treasure cave: stone wall, coins on the floor
                     anchors { fill: parent; margins: 6 } renderStrategy: Canvas.Immediate

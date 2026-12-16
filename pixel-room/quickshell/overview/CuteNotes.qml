@@ -57,7 +57,7 @@ Scope {
                         interval: { let t = c.n ? c.n.expireTimeout : 0; return t > 0 ? Math.max(1500, Math.min(20000, t)) : 6000 + (c.n ? Math.min(4000, c.n.body.length * 25) : 0); }
                         onTriggered: c.leave(() => Notes.hide(c.modelData))
                     }
-                    PixBox { x: 4; y: 6; width: card.width; height: card.height; radius: 18; u: 3; color: Qt.alpha(Cute.shade, 0.6) }
+                    PixBox { x: 4; y: 6; width: card.width; height: card.height; radius: 18; u: 3; color: Qt.alpha(Cute.drop, 0.6) }
                     PixBox {
                         id: card
                         width: 386; height: col.height + 24; radius: 18; u: 3

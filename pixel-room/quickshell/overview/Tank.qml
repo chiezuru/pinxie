@@ -57,9 +57,9 @@ Pop {
             Keys.onPressed: e => {
                 if (n.toolKey(e)) return;
                 let i = n.d.apps.findIndex(a => a.name === n.cur);
-                if (e.key === Qt.Key_Escape) n.close();
-                else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up) n.choose(i - 1);
-                else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down) n.choose(i + 1);
+                if (Vim.key(e, false) === Qt.Key_Escape) n.close();
+                else if (Vim.key(e, false) === Qt.Key_Left || Vim.key(e, false) === Qt.Key_Up) n.choose(i - 1);
+                else if (Vim.key(e, false) === Qt.Key_Right || Vim.key(e, false) === Qt.Key_Down) n.choose(i + 1);
                 else return;
                 e.accepted = true;
             }
@@ -73,7 +73,7 @@ Pop {
             property real level: 18 + (1 - fill) * 330          // y of the water
             Behavior on level { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
             Rectangle { x: -18; y: 416; width: 646; height: 14; color: Qt.darker("#c99066", 1.5) } Rectangle { x: -18; y: 416; width: 646; height: 4; color: "#a8764f" }
-            Rectangle { width: parent.width; height: 416; color: "#22304f"; opacity: 0.75 }
+            Rectangle { width: parent.width; height: 416; color: Cute.isLight ? "#cfe6fd" : "#22304f"; opacity: Cute.isLight ? 1 : 0.75 }      // air above the water
             Item {
                 x: 6; y: 6; width: 598; height: 404; clip: true
                 Rectangle { y: tank.level; width: parent.width; height: 404; color: "#3f86c4" }
@@ -172,12 +172,13 @@ Pop {
 
     back: [
         Canvas {                        // a calm blue room with bubbles on the wallpaper
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
             anchors.fill: parent; renderStrategy: Canvas.Immediate
             onPaint: {
-                let g = getContext("2d"), W = width, H = height, D = 53 + 426, wall = Qt.tint("#5f7fc0", Qt.alpha(Cute.shade, 0.62)); g.clearRect(0, 0, W, H);
+                let g = getContext("2d"), W = width, H = height, D = 53 + 426, wall = Cute.isLight ? Cute.candy("#5a92ec", 0.36) : Qt.tint("#5f7fc0", Qt.alpha(Cute.shade, 0.62)); g.clearRect(0, 0, W, H);      // light: clear sky blue (was slate)
                 g.fillStyle = String(wall); g.fillRect(0, 0, W, H); g.fillStyle = String(Qt.lighter(wall, 1.14));
                 for (let i = 0; i < 46; i++) { let x = i * 137 % W, y = i * 89 % D, s = 8 + i % 3 * 8; g.fillRect(x + 4, y, s, 4); g.fillRect(x + 4, y + s + 4, s, 4); g.fillRect(x, y + 4, 4, s); g.fillRect(x + s + 4, y + 4, 4, s); }
-                g.fillStyle = String(Qt.tint("#a8764f", Qt.alpha(Cute.shade, 0.55))); g.fillRect(0, D, W, H - D);
+                g.fillStyle = String(Cute.isLight ? Cute.floorLight : Qt.tint("#a8764f", Qt.alpha(Cute.shade, 0.55))); g.fillRect(0, D, W, H - D);
                 for (let j = 0; j < 6; j++) { let k = Math.round(6 - Math.sqrt(36 - (5.5 - j) * (5.5 - j))) * 4; for (let y of [j * 4, H - 4 - j * 4]) { g.clearRect(0, y, k, 4); g.clearRect(W - k, y, k, 4); } }
             }
         }

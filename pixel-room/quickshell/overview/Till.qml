@@ -1,4 +1,4 @@
-// Super+Shift+K: the piggy's shop. The till does sums (type them, Enter prints the answer on the receipt), and changes money and
+// Super+K: the piggy's shop. The till does sums (type them, Enter prints the answer on the receipt), and changes money and
 // units. Settings, history and exchange rates are the same files Serpantinum's calculator uses.
 import QtQuick
 import Quickshell
@@ -142,28 +142,28 @@ Pop {
             Keys.onPressed: e => {
                 let ctrl = e.modifiers & Qt.ControlModifier, t = e.text;
                 if (n.choosing) {
-                    if (e.key === Qt.Key_Escape) { if (n.find) n.find = ""; else n.choosing = 0; }
-                    else if (e.key === Qt.Key_Up) n.sel = Math.max(0, n.sel - 1);
-                    else if (e.key === Qt.Key_Down) n.sel = Math.min(n.choices.length - 1, n.sel + 1);
-                    else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) n.choose(n.choices[n.sel]);
-                    else if (e.key === Qt.Key_Tab) n.choosing = 3 - n.choosing;
-                    else if (e.key === Qt.Key_Backspace) n.find = n.find.slice(0, -1);
+                    if (Vim.key(e, true) === Qt.Key_Escape) { if (n.find) n.find = ""; else n.choosing = 0; }
+                    else if (Vim.key(e, true) === Qt.Key_Up) n.sel = Math.max(0, n.sel - 1);
+                    else if (Vim.key(e, true) === Qt.Key_Down) n.sel = Math.min(n.choices.length - 1, n.sel + 1);
+                    else if (Vim.key(e, true) === Qt.Key_Return || Vim.key(e, true) === Qt.Key_Enter) n.choose(n.choices[n.sel]);
+                    else if (Vim.key(e, true) === Qt.Key_Tab) n.choosing = 3 - n.choosing;
+                    else if (Vim.key(e, true) === Qt.Key_Backspace) n.find = n.find.slice(0, -1);
                     else if (!ctrl && t && t >= " ") n.find += t;
                     else return;
                     e.accepted = true; return;
                 }
                 if (n.toolKey(e)) return;
-                if (e.key === Qt.Key_Escape) n.close();
-                else if (ctrl && e.key === Qt.Key_C) n.copy();
-                else if (ctrl && e.key === Qt.Key_V) n.paste();
-                else if (ctrl && e.key === Qt.Key_U || e.key === Qt.Key_F2) n.flip();
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || t === "=") { if (!n.trade && n.at >= 0) { n.reuse(n.at); n.at = -1; } else n.press("="); }
-                else if (e.key === Qt.Key_Backspace) n.press("del");
-                else if (e.key === Qt.Key_Delete) n.press("C");
-                else if (n.trade && (e.key === Qt.Key_Left || e.key === Qt.Key_Right)) n.choosing = e.key === Qt.Key_Left ? 1 : 2;
-                else if (n.trade && (e.key === Qt.Key_Up || e.key === Qt.Key_Down)) n.setPair(n.pair.slice().reverse());
-                else if (!n.trade && e.key === Qt.Key_Up) n.at = n.at < 0 ? n.history.length - 1 : Math.max(0, n.at - 1);
-                else if (!n.trade && e.key === Qt.Key_Down) n.at = n.at < 0 || n.at >= n.history.length - 1 ? -1 : n.at + 1;
+                if (Vim.key(e, true) === Qt.Key_Escape) n.close();
+                else if (ctrl && Vim.key(e, true) === Qt.Key_C) n.copy();
+                else if (ctrl && Vim.key(e, true) === Qt.Key_V) n.paste();
+                else if (ctrl && Vim.key(e, true) === Qt.Key_U || Vim.key(e, true) === Qt.Key_F2) n.flip();
+                else if (Vim.key(e, true) === Qt.Key_Return || Vim.key(e, true) === Qt.Key_Enter || t === "=") { if (!n.trade && n.at >= 0) { n.reuse(n.at); n.at = -1; } else n.press("="); }
+                else if (Vim.key(e, true) === Qt.Key_Backspace) n.press("del");
+                else if (Vim.key(e, true) === Qt.Key_Delete) n.press("C");
+                else if (n.trade && (Vim.key(e, true) === Qt.Key_Left || Vim.key(e, true) === Qt.Key_Right)) n.choosing = Vim.key(e, true) === Qt.Key_Left ? 1 : 2;
+                else if (n.trade && (Vim.key(e, true) === Qt.Key_Up || Vim.key(e, true) === Qt.Key_Down)) n.setPair(n.pair.slice().reverse());
+                else if (!n.trade && Vim.key(e, true) === Qt.Key_Up) n.at = n.at < 0 ? n.history.length - 1 : Math.max(0, n.at - 1);
+                else if (!n.trade && Vim.key(e, true) === Qt.Key_Down) n.at = n.at < 0 || n.at >= n.history.length - 1 ? -1 : n.at + 1;
                 else if (!ctrl && t && t >= " ") {
                     let k = Engine.sanitizeTyped(t).trim();
                     if (!k) return;
@@ -344,12 +344,13 @@ Pop {
 
     back: [
         Canvas {                    // shop: striped wall and an awning
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
             anchors.fill: parent; renderStrategy: Canvas.Immediate
             onPaint: {
-                let g = getContext("2d"), W = width, H = height, D = 53 + 400, wall = Qt.tint("#9a6fb0", Qt.alpha(Cute.shade, 0.6)); g.clearRect(0, 0, W, H);
+                let g = getContext("2d"), W = width, H = height, D = 53 + 400, wall = Cute.isLight ? Cute.candy("#b48ef0", 0.34) : Qt.tint("#9a6fb0", Qt.alpha(Cute.shade, 0.6)); g.clearRect(0, 0, W, H);
                 g.fillStyle = String(wall); g.fillRect(0, 0, W, D); g.fillStyle = String(Qt.lighter(wall, 1.1)); for (let x = 0; x < W; x += 48) g.fillRect(x, 0, 24, D);
                 for (let x = 0, i = 0; x < W; x += 40, i++) { let c = i % 2 ? Qt.tint("#fff6fa", Qt.alpha(Cute.shade, 0.2)) : Qt.tint(Cute.accent, Qt.alpha(Cute.shade, 0.15)); g.fillStyle = String(c); g.fillRect(x, 0, 40, 34); g.fillRect(x + 4, 34, 32, 4); g.fillRect(x + 8, 38, 24, 4); }
-                g.fillStyle = String(Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.62))); g.fillRect(0, D + 50, W, H - D - 50);
+                g.fillStyle = String(Cute.isLight ? Cute.floorLight : Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.62))); g.fillRect(0, D + 50, W, H - D - 50);
                 for (let j = 0; j < 6; j++) { let k = Math.round(6 - Math.sqrt(36 - (5.5 - j) * (5.5 - j))) * 4; for (let y of [j * 4, H - 4 - j * 4]) { g.clearRect(0, y, k, 4); g.clearRect(W - k, y, k, 4); } }
             }
         }

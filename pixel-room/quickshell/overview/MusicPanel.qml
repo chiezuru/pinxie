@@ -66,10 +66,11 @@ Scope {
                     readonly property string key: [width, height, Cute.base].join()
                     onKeyChanged: requestPaint()
                     onPaint: {
-                        let g = getContext("2d"), W = width, H = height, wall = Cute.isLight ? Cute.base : Qt.tint("#9a6fb0", Qt.alpha(Cute.shade, 0.6)), D = 506;
+                        let g = getContext("2d"), W = width, H = height, wall = Cute.isLight ? Cute.candy("#b48ef0", 0.34) : Qt.tint("#9a6fb0", Qt.alpha(Cute.shade, 0.6)), D = 506;
                         g.clearRect(0, 0, W, H); g.fillStyle = String(wall); g.fillRect(0, 0, W, H);
-                        for (let y = 0, r = 0; y < D; y += 24, r++) for (let x = 0, k = 0; x < W; x += 24, k++) { g.fillStyle = String(Cute.isLight ? ((r + k) % 2 ? Cute.base : Cute.mantle) : (r + k) % 2 ? Qt.lighter(wall, 1.08) : wall); g.fillRect(x + 2, y + 2, 20, 20); }
-                        g.fillStyle = String(Cute.isLight ? Cute.surface1 : Cute.crust); g.fillRect(0, D, W, H - D);
+                        let flat = String(wall), tile = String(Cute.isLight ? Cute.candy("#b48ef0", 0.24) : Qt.lighter(wall, 1.08));      // the two checker tones, worked out once
+                        for (let y = 0, r = 0; y < D; y += 24, r++) for (let x = 0, k = 0; x < W; x += 24, k++) { g.fillStyle = (r + k) % 2 ? tile : flat; g.fillRect(x + 2, y + 2, 20, 20); }
+                        g.fillStyle = String(Cute.isLight ? Cute.candy(Cute.pink, 0.55) : Cute.crust); g.fillRect(0, D, W, H - D);
                     }
                 },
                 Repeater {                              // light spots from the disco ball, wandering over the wall
@@ -92,7 +93,7 @@ Scope {
                     Repeater { model: [[32, 40, 20], [32, 96, 26]]
                         Rectangle { required property var modelData; readonly property int r: modelData[2] + (root.playing && w.beat % 2 ? 4 : 0); x: modelData[0] - r / 2; y: modelData[1] - r / 2; width: r; height: r; radius: 2; color: Cute.surface1; Rectangle { anchors.centerIn: parent; width: 8; height: 8; color: Cute.surface0 } } }
                 },
-                PixBox { x: 98; y: 62; width: 280; height: 210; radius: 14; u: 6; color: Cute.isLight ? Cute.surface0 : "#ff9fbd"; line: Cute.isLight ? Cute.crust : "#3a1f2b" },        // turntable deck
+                PixBox { x: 98; y: 62; width: 280; height: 210; radius: 14; u: 6; color: Cute.isLight ? "#ffb3cf" : "#ff9fbd"; line: Cute.isLight ? Cute.crust : "#3a1f2b" },        // turntable deck
                 Item { x: 344; y: 80                                                                   // tone arm
                     Rectangle { width: 20; height: 20; color: Cute.surface1 }
                     Rectangle { x: 8; y: 18; width: 4; height: root.playing ? 90 : 60; color: "#e8d3de"; Behavior on height { NumberAnimation { duration: 300 } } }
@@ -125,7 +126,7 @@ Scope {
 
             keys.Keys.onPressed: e => {
                 e.accepted = true;
-                let k = e.key, p = w.p;
+                let k = Vim.key(e, false), p = w.p;
                 if (k === Qt.Key_Space) { if (p) p.togglePlaying(); }
                 else if (k === Qt.Key_Left) w.seek(w.pos - 5);
                 else if (k === Qt.Key_Right) w.seek(w.pos + 5);
@@ -297,7 +298,7 @@ Scope {
                 Item {
                     id: sign
                     width: parent.width; height: room.signH
-                    PixBox { anchors.fill: parent; radius: 16; u: 6; color: Cute.isLight ? Cute.surface1 : Cute.mauve; line: Cute.isLight ? Cute.crust : "#3a1f2b" }
+                    PixBox { anchors.fill: parent; radius: 16; u: 6; color: Cute.mauve; line: Cute.isLight ? Cute.crust : "#3a1f2b" }
                     // bulbs all around, chasing each other with the beat
                     Repeater {
                         model: 40
@@ -406,8 +407,9 @@ Scope {
                             width: tw - 4; height: 20
                             Rectangle { visible: false; width: parent.width; height: 3; color: [Cute.accent, Cute.peach, Cute.mauve, Cute.pink][(parent.c + parent.r) % 4]; opacity: 0.55 }
                             readonly property bool lit: room.go && (c * 7 + r * 3 + w.beat * 5) % 4 === 0
-                            color: lit ? [Cute.accent, Cute.mint, Cute.butter, Cute.mauve][(c + r + w.beat) % 4] : Cute.isLight ? ((c + r) % 2 ? Cute.surface1 : Cute.mantle) : [Cute.accent, Cute.peach, Cute.mauve, Cute.pink][(c + r) % 4]
-                            opacity: lit ? 1 : Cute.isLight ? 1 : 0.45
+                            readonly property color calm: { let h = [Cute.accent, Cute.peach, Cute.mauve, Cute.pink][(c + r) % 4]; return Cute.isLight ? Cute.candy(h, 0.4) : h; }      // resting colour (not re-worked every beat)
+                            color: lit ? [Cute.accent, Cute.mint, Cute.butter, Cute.mauve][(c + r + w.beat) % 4] : calm
+                            opacity: lit || Cute.isLight ? 1 : 0.45
                         }
                     }
                     Repeater {                          // the little crowd: arms go up with the beat, glow sticks
@@ -417,12 +419,13 @@ Scope {
                             required property int index
                             readonly property color hue: [Cute.pink, Cute.mauve, Cute.butter, Cute.accent, Cute.peach, Cute.mauve][index]
                             readonly property bool up: room.go && (w.beat + index) % 2 === 0
+                            readonly property color skin: Cute.isLight ? Cute.candy(hue, 0.45) : Cute.surface1
                             x: 26 + index * 62 + (index % 2) * 8; y: floor.height - 112 + (index % 2 ? 10 : 0) - (up && index % 3 === 0 ? 4 : 0)
                             width: 28; height: 52
-                            Rectangle { x: 6; y: 0; width: 16; height: 14; color: (Cute.isLight ? Qt.tint(Cute.shade, Qt.alpha(fan.hue, 0.25)) : Cute.surface1) }          // head
-                            Rectangle { x: 4; y: 14; width: 20; height: 26; color: Cute.isLight ? Qt.tint(Cute.shade, Qt.alpha(fan.hue, 0.25)) : fan.hue }         // body
-                            Rectangle { x: fan.up ? -2 : 0; y: fan.up ? -6 : 16; width: 4; height: fan.up ? 18 : 16; color: (Cute.isLight ? Qt.tint(Cute.shade, Qt.alpha(fan.hue, 0.25)) : Cute.surface1) }
-                            Rectangle { x: fan.up ? 26 : 24; y: fan.up ? -6 : 16; width: 4; height: fan.up ? 18 : 16; color: (Cute.isLight ? Qt.tint(Cute.shade, Qt.alpha(fan.hue, 0.25)) : Cute.surface1) }
+                            Rectangle { x: 6; y: 0; width: 16; height: 14; color: fan.skin }          // head
+                            Rectangle { x: 4; y: 14; width: 20; height: 26; color: fan.hue }         // body
+                            Rectangle { x: fan.up ? -2 : 0; y: fan.up ? -6 : 16; width: 4; height: fan.up ? 18 : 16; color: fan.skin }
+                            Rectangle { x: fan.up ? 26 : 24; y: fan.up ? -6 : 16; width: 4; height: fan.up ? 18 : 16; color: fan.skin }
                             Rectangle { x: fan.up ? -2 : 0; y: fan.up ? -14 : 30; width: 4; height: 8; color: fan.hue; visible: fan.index % 2 === 0 }     // glow stick
                             Rectangle { x: fan.up ? 26 : 24; y: fan.up ? -14 : 30; width: 4; height: 8; color: fan.hue; visible: fan.index % 2 === 1 }
                             Rectangle { x: 6; y: 0; width: 16; height: 2; color: fan.hue; opacity: 0.9 }                   // light on the hair

@@ -93,11 +93,13 @@ span[aria-label*="unread"] *, span[aria-label*="Unread"] * { color: @green !impo
 #pane-side span[title^="Draft"], #pane-side span:has(> span[title^="Draft"]),
 [data-testid*="draft"], #pane-side [aria-label*="Draft"] { color: @red !important; font-weight: 600 !important; }
 
-/* ---- v4: no dark green badges / dots ---- */
+/* ---- v4: notifications are GREEN everywhere (WhatsApp's own meaning): mint badges with green numbers,
+   clear green dots / status rings, green unread times. No pink badges. ---- */
 :root, html, body, .dark, body.dark, html.dark {
-  --WDS-accent-emphasized: @hot !important; --WDS-persistent-always-branded: @hot !important;
-  --WDS-secondary-positive: @hot !important; --status-ring-unread: @hot !important;
-  --notification-badge: @hot !important; --new-notification-background: @hot !important;
+  --WDS-accent-emphasized: @green !important; --WDS-persistent-always-branded: #2fae66 !important;
+  --WDS-secondary-positive: #2fae66 !important; --status-ring-unread: #2fae66 !important;
+  --notification-badge: #2fae66 !important; --new-notification-background: #2fae66 !important;
+  --WDS-green-450: #2fae66 !important; --wa-accent: #2fae66 !important;
 }
-.xfmgztn, .xyp3urf, .x1qe8gl4 { background-color: @hot !important; color: @text !important; }
-.xfmgztn *, .xyp3urf *, .x1qe8gl4 * { color: @text !important; }
+.xfmgztn, .xyp3urf, .x1qe8gl4 { background-color: @mint !important; color: @green !important; box-shadow: inset 0 0 0 1.5px #2fae66 !important; }
+.xfmgztn *, .xyp3urf *, .x1qe8gl4 * { color: @green !important; }

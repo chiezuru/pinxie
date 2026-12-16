@@ -127,12 +127,12 @@ Pop {
         focus: p.open
         Keys.onPressed: e => {
             e.accepted = true;
-            if (e.key === Qt.Key_Escape) { if (spin.running) spin.stop(); else p.close(); }
-            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) p.pick();
+            if (Vim.key(e, false) === Qt.Key_Escape) { if (spin.running) spin.stop(); else p.close(); }
+            else if (Vim.key(e, false) === Qt.Key_Return || Vim.key(e, false) === Qt.Key_Enter || Vim.key(e, false) === Qt.Key_Space) p.pick();
             else if (spin.running) return;
-            else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up) p.go(p.at - 1);
-            else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) p.go(p.at + 1);
-            else if (e.key === Qt.Key_R) p.surprise();
+            else if (Vim.key(e, false) === Qt.Key_Left || Vim.key(e, false) === Qt.Key_Up) p.go(p.at - 1);
+            else if (Vim.key(e, false) === Qt.Key_Right || Vim.key(e, false) === Qt.Key_Down || Vim.key(e, false) === Qt.Key_Tab) p.go(p.at + 1);
+            else if (Vim.key(e, false) === Qt.Key_R) p.surprise();
             else e.accepted = false;
         }
         WheelHandler { property real sum: 0; onWheel: e => { sum += e.angleDelta.y || -e.angleDelta.x; if (Math.abs(sum) >= 120 && !spin.running) { p.go(p.at + (sum < 0 ? 1 : -1)); sum = 0; } } }

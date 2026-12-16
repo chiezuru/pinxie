@@ -2,8 +2,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "Candy.js" as Candy
 
-// Follows the Serpantinum palette live (so SUPER+T light/dark carries over).
+// Follows the cute palette live (colors.json through Candy.js), so light/dark carries over.
 Singleton {
     id: t
 
@@ -27,7 +28,7 @@ Singleton {
     readonly property color butter: c.yellow
     readonly property color mint: c.teal
     readonly property color warn: c.maroon
-    readonly property bool light: (c.base || "").length === 7 && (parseInt(c.base.slice(1, 3), 16) + parseInt(c.base.slice(3, 5), 16) + parseInt(c.base.slice(5, 7), 16)) > 450
+    readonly property bool light: c.light === true      // set by Candy.shell, same test as overview's Cute.isLight
     readonly property color ink: "#3a1f2b"
     readonly property color wall: light ? "#ead6f3" : Qt.tint("#9a6fb0", Qt.alpha(crust, 0.6))      // the calculator's lilac-plum wall
     // a soft candy version of a colour: same hue, gentle saturation, light (never mixed with grey or black)
@@ -44,15 +45,15 @@ Singleton {
     readonly property real radius: 22
     readonly property real cardAlpha: 0.80
 
+    // same colours file and Candy.js as overview: in light mode the accents become candy fills, not the apps' deep text inks
     FileView {
-        path: Quickshell.env("HOME") + "/.config/cute/theme.json"
+        path: Quickshell.env("HOME") + "/.config/cute/colors.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
             try {
                 let j = JSON.parse(text());
-                let cols = j.theme && j.theme.colors;
-                if (cols && cols.base) t.c = Object.assign({}, t.c, cols);
+                if (j && j.base) t.c = Object.assign({}, t.c, Candy.shell(j));
             } catch (e) {}
         }
     }

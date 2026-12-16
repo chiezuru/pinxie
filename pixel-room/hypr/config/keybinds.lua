@@ -2,19 +2,28 @@
 local mainMod = _G.mainMod or "SUPER"
 local terminal = _G.terminal or "kitty"
 
+-- How the keys are laid out (each modifier means one thing, everywhere):
+--   Super        = the desktop: windows, workspaces, panels
+--   + Shift      = carry: take the window along (move it, send it to a workspace)
+--   + Ctrl       = size / amount: resize, volume, brightness, "and then edit"
+--   + Alt        = the alternative way of doing the same thing (maximize instead of fullscreen, whole screen instead of a part...)
+-- Mouse with Super held: drag = move · right drag = resize · middle click = close · Alt + click = float / tile
+--   wheel = workspaces · Shift + wheel = carry the window there · Alt + wheel = volume · Ctrl + wheel = brightness
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind(mainMod .. " + mouse:274", hl.dsp.window.close())                                   -- middle click: close
+hl.bind(mainMod .. " + ALT + mouse:272", hl.dsp.window.float({ action = "toggle" }))        -- the alternative click: float / tile
 
-hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.resize({ x = -50, y = 0, relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 50, y = 0, relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.resize({ x = 0, y = 50, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + CTRL + Left", hl.dsp.window.resize({ x = -50, y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + CTRL + Right", hl.dsp.window.resize({ x = 50, y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + CTRL + Up", hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + CTRL + Down", hl.dsp.window.resize({ x = 0, y = 50, relative = true }), { repeating = true })
 
-hl.bind(mainMod .. " + CTRL + Left", hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + CTRL + Right", hl.dsp.window.move({ direction = "r" }))
-hl.bind(mainMod .. " + CTRL + Up", hl.dsp.window.move({ direction = "u" }))
-hl.bind(mainMod .. " + CTRL + Down", hl.dsp.window.move({ direction = "d" }))
+hl.bind(mainMod .. " + SHIFT + Left", hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.move({ direction = "r" }))
+hl.bind(mainMod .. " + SHIFT + Up", hl.dsp.window.move({ direction = "u" }))
+hl.bind(mainMod .. " + SHIFT + Down", hl.dsp.window.move({ direction = "d" }))
 
 hl.bind(mainMod .. " + Left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
@@ -22,17 +31,20 @@ hl.bind(mainMod .. " + Up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + Down", hl.dsp.focus({ direction = "down" }))
 
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + G", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))      -- full screen, hides the bar
+hl.bind(mainMod .. " + ALT + G", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))  -- the alternative: big, keeps the bar
+hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }))                            -- float / tile
 
--- Screenshots: ~/.local/bin/cute-cam (overview/CuteCam.qml; Serpantinum's own if that shell is down)
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-cam photo"), { locked = true })
-hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-cam edit"), { locked = true })
-hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-cam full"), { locked = true })
-hl.bind(mainMod .. " + CTRL + SHIFT + A", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-cam full-edit"), { locked = true })
+-- Screenshots: one key. Fn+F6 on the G14 sends Super+Shift+S by itself, so hold Ctrl / Alt with it for the other kinds:
+--   Fn+F6 = a part or a window · Ctrl = and then edit · Alt = the whole screen · Ctrl+Alt = whole screen, then edit
+local cam = os.getenv("HOME") .. "/.local/bin/cute-cam "
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(cam .. "photo"), { locked = true })
+hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd(cam .. "edit"), { locked = true })
+hl.bind(mainMod .. " + ALT + SHIFT + S", hl.dsp.exec_cmd(cam .. "full"), { locked = true })
+hl.bind(mainMod .. " + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd(cam .. "full-edit"), { locked = true })
 
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/.local/bin/cute-lock"), { locked = true })
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.local/bin/cute-lock"), { repeating = true, locked = true })
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.local/bin/cute-lock"), { locked = true })
 
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
@@ -54,7 +66,7 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("~/.local/bin/burrow"))  -- Burrow, m
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("qs -c overview ipc call mood toggle"))  -- how was today? → a new Emotion Logbook entry (also asks once each evening from 20:30)
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.local/bin/cute-shell-restart"))  -- restart my shell
+hl.bind(mainMod .. " + CTRL + ALT + R", hl.dsp.exec_cmd("~/.local/bin/cute-shell-restart"))  -- emergency: restart my shell (hard to press by accident; a key, because the panels are gone when it's needed)
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-clip toggle"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("qs -c overview ipc call launcher toggle"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs -c overview ipc call panel toggle music"))
@@ -64,8 +76,8 @@ hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("qs -c overview ipc call panel toggle
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs -c overview ipc call panel toggle network"))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("qs -c overview ipc call bar quiet"))  -- do not disturb on/off
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs -c overview ipc call panel toggle volume"))
-hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("qs -c overview ipc call workshop toggle ''"))  -- my settings workshop
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs -c overview ipc call bar autohide"))
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs -c overview ipc call workshop toggle ''"))  -- my settings workshop (Super + , like "settings" in most apps)
+hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd("qs -c overview ipc call bar autohide"))  -- the bar: hide by itself or stay
 
 for i = 1, 10 do
 	local ws = tostring(i)
@@ -80,17 +92,17 @@ hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin
 -- Caps lock still works as usual, this only shows the pop-up
 hl.bind("Caps_Lock", hl.dsp.exec_cmd("qs -c overview ipc call osd caps"), { non_consuming = true, release = true, locked = true })
 
--- Special workspaces: toggle with ALT + A / Z / X
--- Send the focused window there with SUPER + ALT + A / Z / X
+-- Hidden (special) workspaces, used all day (A = Discord, Z = WhatsApp, X = Spotify), so only two keys:
+-- Alt + A / Z / X shows or hides one · Super + Alt + A / Z / X tucks the focused window into it
 for _, key in ipairs({ "A", "Z", "X" }) do
 	local name = key:lower()
 	hl.bind("ALT + " .. key, hl.dsp.workspace.toggle_special(name))
 	hl.bind(mainMod .. " + ALT + " .. key, hl.dsp.window.move({ workspace = "special:" .. name }))
 end
 
--- Alt+T: toggle the focused window between solid and translucent
+-- Super+Alt+T: toggle the focused window between solid and translucent
 local solid_classes = {}
-hl.bind("ALT + T", function()
+hl.bind(mainMod .. " + ALT + T", function()
 	local w = hl.get_active_window()
 	if not w then return end
 	local c = w.class
@@ -150,14 +162,24 @@ hl.bind(mainMod .. " + J", hl.dsp.exec_cmd("qs -c overview ipc call note toggle"
 hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("qs -c overview ipc call emoji toggle"))
 -- Super+X: drop-down terminal (~/.config/kitty/quick-access-terminal.conf) · Super+G: real fullscreen, covers the bar
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/dropterm"))
-hl.bind(mainMod .. " + G", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 
--- Super+Shift+N / K / Z / M / D: notes, calculator, timer, system monitor, draw (overview/Toolbox.qml; if that shell is down: Serpantinum's, cute/CuteTools.qml)
-for key, tool in pairs({ N = "notes", K = "calculator", Z = "timer", M = "system", D = "draw" }) do
-	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.exec_cmd("qs -c overview ipc call tools toggle " .. tool))
+-- Super+K: calculator (used often: two keys) · Super+Shift+J: all notes (Super+J jots one, Shift = the bigger version)
+-- Super+Shift+Z / M / D: timer (focus's cousin), system monitor, draw (overview/Toolbox.qml; if that shell is down: Serpantinum's, cute/CuteTools.qml)
+for key, tool in pairs({ ["SHIFT + J"] = "notes", K = "calculator", ["SHIFT + Z"] = "timer", ["SHIFT + M"] = "system", ["SHIFT + D"] = "draw" }) do
+	hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("qs -c overview ipc call tools toggle " .. tool))
 end
 
--- Super+Shift+T: select an area, copy its text (English, Indonesian, Japanese)
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/snip ocr"))
--- Super+Shift+Q: select an area, scan its QR code
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/snip qr"))
+-- Workspaces without numbers: Super + [ / ] or the mouse wheel = previous / next; add Shift to carry the window along.
+-- Super + ` (the ~ key, left of 1) = back to the workspace you were just on.
+for _, k in ipairs({ { "bracketleft", "mouse_up", "-1" }, { "bracketright", "mouse_down", "+1" } }) do
+	hl.bind(mainMod .. " + " .. k[1], hl.dsp.focus({ workspace = "e" .. k[3] }))
+	hl.bind(mainMod .. " + " .. k[2], hl.dsp.focus({ workspace = "e" .. k[3] }))
+	hl.bind(mainMod .. " + SHIFT + " .. k[1], hl.dsp.window.move({ workspace = "e" .. k[3] }))
+	hl.bind(mainMod .. " + SHIFT + " .. k[2], hl.dsp.window.move({ workspace = "e" .. k[3] }))
+end
+hl.bind(mainMod .. " + grave", hl.dsp.focus({ workspace = "previous" }))
+-- Super + Alt + wheel = volume, Super + Ctrl + wheel = brightness (with the same pop-ups as the keys)
+hl.bind(mainMod .. " + ALT + mouse_up", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; qs -c overview ipc call osd sound volume"))
+hl.bind(mainMod .. " + ALT + mouse_down", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; qs -c overview ipc call osd sound volume"))
+hl.bind(mainMod .. " + CTRL + mouse_up", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-light up"))
+hl.bind(mainMod .. " + CTRL + mouse_down", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-light down"))

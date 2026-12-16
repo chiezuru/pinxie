@@ -46,7 +46,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         opacity: w.f
-        color: Qt.alpha(Cute.shade, 0.62)
+        color: Qt.alpha(Cute.dim, Cute.isLight ? 0.24 : 0.62)      // light: a soft plum dim; a white veil washed everything out
         MouseArea { anchors.fill: parent; enabled: w.open; onClicked: w.close() }
         HoverHandler { onPointChanged: w.mouseX = point.position.x }
     }
@@ -59,7 +59,7 @@ PanelWindow {
         Behavior on width { enabled: w.f === 1; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
         Behavior on height { enabled: w.f === 1; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
-        PixBox { anchors.fill: parent; anchors.topMargin: 10; anchors.bottomMargin: -10; radius: 36; u: 6; color: Qt.alpha(Cute.shade, 0.75) }     // hard shadow
+        PixBox { anchors.fill: parent; anchors.topMargin: 10; anchors.bottomMargin: -10; radius: 36; u: 6; color: Qt.alpha(Cute.drop, 0.75) }     // hard shadow
         Repeater {                          // ears
             model: w.panel === "system" ? [0] : [0, 1]
             PixSprite {
@@ -123,7 +123,7 @@ PanelWindow {
         anchors { horizontalCenter: parent.horizontalCenter; top: card.bottom; topMargin: 22 }
         width: tabs.width + 16; height: 56
         opacity: w.f
-        PixBox { anchors.fill: parent; anchors.topMargin: 6; anchors.bottomMargin: -6; radius: 16; color: Qt.alpha(Cute.shade, 0.75) }
+        PixBox { anchors.fill: parent; anchors.topMargin: 6; anchors.bottomMargin: -6; radius: 16; color: Qt.alpha(Cute.drop, 0.75) }
         PixBox { anchors.fill: parent; radius: 16; color: Cute.base; line: Qt.alpha(w.tint, 0.45) }
         MouseArea { anchors.fill: parent }
         Row {

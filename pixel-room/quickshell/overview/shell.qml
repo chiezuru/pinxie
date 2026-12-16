@@ -351,7 +351,7 @@ ShellRoot {
         function pick(): void { if (emojiBox.item) emojiBox.item.pick(); }
     }
     CuteGate { theme: root }      // admin password pop-up (cute-polkit on|off, gate.json)
-    Toolbox { theme: root }       // Super + Shift + N K Z M D: notes, calculator, timer, system, draw
+    Toolbox { theme: root }       // Super+Shift+J notes, Super+K calculator, Super+Shift+Z M D timer, system, draw
     LazyLoader {                  // the screenshot drawing desk (cute-cam "draw on it", through ~/.local/share/cute-paint/satty)
         id: paintBox
         PaintDesk { theme: root; onVisibleChanged: if (!visible) Qt.callLater(() => { if (paintBox.item && !paintBox.item.visible) paintBox.active = false; }) }
@@ -362,7 +362,7 @@ ShellRoot {
         function busy(): string { return paintBox.item && paintBox.item.open ? "yes" : "no"; }
         function close(): string { if (paintBox.item) paintBox.item.finish("cancel"); return "ok"; }
     }
-    LazyLoader {                  // Super + H: my settings workshop
+    LazyLoader {                  // Super + , : my settings workshop
         id: shopBox
         Workshop { theme: root; onVisibleChanged: if (!visible) Qt.callLater(root.unload, shopBox) }
     }
@@ -442,14 +442,14 @@ ShellRoot {
             anchors.fill: parent
             opacity: win.fade
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Cute.isLight ? Qt.rgba(0.13, 0.06, 0.10, 0.62) : Qt.alpha(Cute.crust, 0.9) }
-                GradientStop { position: 1.0; color: Cute.isLight ? Qt.rgba(0.26, 0.11, 0.18, 0.68) : Qt.alpha(Cute.base, 0.9) }
+                GradientStop { position: 0.0; color: Cute.isLight ? Qt.alpha("#f2c3dd", 0.88) : Qt.alpha(Cute.crust, 0.9) }      // light: a soft candy veil, not a dark plum one
+                GradientStop { position: 1.0; color: Cute.isLight ? Qt.alpha("#d6c3f4", 0.9) : Qt.alpha(Cute.base, 0.9) }
             }
             MouseArea { anchors.fill: parent; onClicked: root.close() }
         }
 
         Repeater {   // big soft colour blobs drifting slowly behind everything
-            model: [[0.18, 0.28, "#ff8fb1", 0.13], [0.82, 0.72, "#c9a0ff", 0.11], [0.62, 0.18, "#ffc8a8", 0.08], [0.25, 0.85, "#ff9fd0", 0.09]]
+            model: [[0.18, 0.28, "#ff8fb1", 0.3], [0.82, 0.72, "#a98bff", 0.28], [0.62, 0.18, "#ffc39e", 0.26], [0.25, 0.85, "#8fd8ff", 0.22]]
             delegate: PxRect {
                 id: blob
                 required property var modelData
@@ -642,22 +642,22 @@ ShellRoot {
             focus: true
             Keys.onPressed: (e) => {
                 let n = root.wsList.length;
-                if (e.key === Qt.Key_Q && (e.modifiers & Qt.ControlModifier)) root.closeWin(root.target);
+                if (Vim.key(e, false) === Qt.Key_Q && (e.modifiers & Qt.ControlModifier)) root.closeWin(root.target);
                 else if ((e.modifiers & Qt.ShiftModifier) && n > 1
-                         && [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down].indexOf(e.key) !== -1) {
-                    let step = e.key === Qt.Key_Left ? -1 : e.key === Qt.Key_Right ? 1
-                             : e.key === Qt.Key_Up ? -grid.columns : grid.columns;
+                         && [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down].indexOf(Vim.key(e, false)) !== -1) {
+                    let step = Vim.key(e, false) === Qt.Key_Left ? -1 : Vim.key(e, false) === Qt.Key_Right ? 1
+                             : Vim.key(e, false) === Qt.Key_Up ? -grid.columns : grid.columns;
                     let j = root.sel + step;
                     if (j >= 0 && j < n) root.swap(root.sel, j);
                 }
-                else if (e.key === Qt.Key_Escape) root.close();
-                else if (e.key === Qt.Key_Right && n) root.sel = (root.sel + 1) % n;
-                else if (e.key === Qt.Key_Left && n) root.sel = (root.sel - 1 + n) % n;
-                else if (e.key === Qt.Key_Down && n) root.sel = Math.min(n - 1, root.sel + grid.columns);
-                else if (e.key === Qt.Key_Up && n) root.sel = Math.max(0, root.sel - grid.columns);
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) root.go(root.sel);
-                else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) {
-                    let id = e.key - Qt.Key_0;
+                else if (Vim.key(e, false) === Qt.Key_Escape) root.close();
+                else if (Vim.key(e, false) === Qt.Key_Right && n) root.sel = (root.sel + 1) % n;
+                else if (Vim.key(e, false) === Qt.Key_Left && n) root.sel = (root.sel - 1 + n) % n;
+                else if (Vim.key(e, false) === Qt.Key_Down && n) root.sel = Math.min(n - 1, root.sel + grid.columns);
+                else if (Vim.key(e, false) === Qt.Key_Up && n) root.sel = Math.max(0, root.sel - grid.columns);
+                else if (Vim.key(e, false) === Qt.Key_Return || Vim.key(e, false) === Qt.Key_Enter || Vim.key(e, false) === Qt.Key_Space) root.go(root.sel);
+                else if (Vim.key(e, false) >= Qt.Key_1 && Vim.key(e, false) <= Qt.Key_9) {
+                    let id = Vim.key(e, false) - Qt.Key_0;
                     let i = root.wsList.findIndex(w => w.id === id);
                     root.close();
                     Hyprland.dispatch('hl.dsp.focus({workspace="' + id + '"})');
@@ -680,7 +680,7 @@ ShellRoot {
                 PixSprite { art: root.titleArt[root.mood]; c: 3; accent: root.cAccent; anchors.verticalCenter: parent.verticalCenter }
                 Text {
                     text: root.titles[root.mood]
-                    color: root.cAccent2
+                    color: Cute.isLight ? "#bc237c" : root.cAccent2
                     font.family: root.font
                     font.pixelSize: 26
                     font.weight: Font.DemiBold
@@ -691,6 +691,7 @@ ShellRoot {
             Text {   // tiny summary under the title
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: -14
+                bottomPadding: 26            // room for the chick that perches on the picked card
                 text: {
                     root.rev;
                     let n = root.wsList.length, a = Object.keys(root.info.c).filter(k => {
@@ -698,7 +699,7 @@ ShellRoot {
                     return n + (n === 1 ? " space" : " spaces") + " · " + a + (a === 1 ? " app" : " apps") + " · "
                          + Qt.formatTime(new Date(), "hh:mm");
                 }
-                color: Qt.alpha(root.cSub, 0.75)
+                color: Cute.isLight ? root.cText : Qt.alpha(root.cSub, 0.75)
                 font.family: root.font
                 font.pixelSize: 13
             }

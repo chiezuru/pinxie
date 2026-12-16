@@ -1,4 +1,4 @@
-// Super+Shift+N K Z M D: notes, calculator, timer, system, draw. Each is its own little place; Tab walks to the next one.
+// Super+Shift+J notes, Super+K calculator, Super+Shift+Z/M/D timer, system, draw. Each is its own little place; Tab walks to the next one.
 // Opened with:  qs -c overview ipc call tools toggle notes
 import QtQuick
 import Quickshell

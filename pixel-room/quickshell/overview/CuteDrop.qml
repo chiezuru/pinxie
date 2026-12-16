@@ -124,7 +124,7 @@ PanelWindow {
             readonly property bool flip: w.cx + 96 + width > wrap_.width
             readonly property bool low: w.cy + 40 + height > wrap_.height
             x: flip ? w.cx - 96 - width : w.cx + 96; y: low ? w.cy - 40 - height + 60 : w.cy - 30
-            PixBox { anchors.fill: parent; anchors.topMargin: 8; anchors.bottomMargin: -8; radius: 24; u: 6; color: Qt.alpha(Cute.shade, 0.7) }
+            PixBox { anchors.fill: parent; anchors.topMargin: 8; anchors.bottomMargin: -8; radius: 24; u: 6; color: Qt.alpha(Cute.drop, 0.7) }
             PixBox { anchors.fill: parent; radius: 24; u: 6; color: Cute.base; line: Qt.alpha(Cute.accent, 0.45) }
             Rectangle { x: card.flip ? 234 : 18; y: 112; width: 108; height: 6; color: Qt.tint("#8a5a3f", Qt.alpha(Cute.shade, 0.3)) }   // its branch
             Item {
@@ -185,14 +185,14 @@ PanelWindow {
         focus: true
         Keys.onPressed: e => {
             let step = e.modifiers & Qt.ShiftModifier ? 10 : 1 / w.k;
-            if (e.key === Qt.Key_Escape) w.cancel();
-            else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) { w.fmt = (w.fmt + (e.key === Qt.Key_Backtab ? 2 : 1)) % 3; w.save(); }
-            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) w.pick(e.modifiers & Qt.ShiftModifier);
-            else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_8) { let h = w.recent[e.key - Qt.Key_1]; if (h) w.pick(false, h); }
-            else if (e.key === Qt.Key_Left || e.key === Qt.Key_Right || e.key === Qt.Key_Up || e.key === Qt.Key_Down) {
+            if (Vim.key(e, false) === Qt.Key_Escape) w.cancel();
+            else if (Vim.key(e, false) === Qt.Key_Tab || Vim.key(e, false) === Qt.Key_Backtab) { w.fmt = (w.fmt + (Vim.key(e, false) === Qt.Key_Backtab ? 2 : 1)) % 3; w.save(); }
+            else if (Vim.key(e, false) === Qt.Key_Return || Vim.key(e, false) === Qt.Key_Enter || Vim.key(e, false) === Qt.Key_Space) w.pick(e.modifiers & Qt.ShiftModifier);
+            else if (Vim.key(e, false) >= Qt.Key_1 && Vim.key(e, false) <= Qt.Key_8) { let h = w.recent[Vim.key(e, false) - Qt.Key_1]; if (h) w.pick(false, h); }
+            else if (Vim.key(e, false) === Qt.Key_Left || Vim.key(e, false) === Qt.Key_Right || Vim.key(e, false) === Qt.Key_Up || Vim.key(e, false) === Qt.Key_Down) {
                 if (w.cx < 0) { w.cx = w.width / 2; w.cy = w.height / 2; }
-                w.cx = Math.max(0, Math.min(w.width - 0.01, w.cx + (e.key === Qt.Key_Left ? -step : e.key === Qt.Key_Right ? step : 0)));
-                w.cy = Math.max(0, Math.min(w.height - 0.01, w.cy + (e.key === Qt.Key_Up ? -step : e.key === Qt.Key_Down ? step : 0)));
+                w.cx = Math.max(0, Math.min(w.width - 0.01, w.cx + (Vim.key(e, false) === Qt.Key_Left ? -step : Vim.key(e, false) === Qt.Key_Right ? step : 0)));
+                w.cy = Math.max(0, Math.min(w.height - 0.01, w.cy + (Vim.key(e, false) === Qt.Key_Up ? -step : Vim.key(e, false) === Qt.Key_Down ? step : 0)));
                 sampler.markDirty(Qt.rect(0, 0, 2, 2));
             } else return;
             e.accepted = true;

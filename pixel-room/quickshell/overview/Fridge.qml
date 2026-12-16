@@ -1,4 +1,4 @@
-// Super+Shift+N: your notes, on a fridge door. Same file as Serpantinum's Notes panel and the notes widget
+// Super+Shift+J: your notes, on a fridge door. Same file as Serpantinum's Notes panel and the notes widget
 // (~/.local/state/cute/quickactions/notes.json). Click a note to read it on the big sheet; what you type is saved by itself.
 // Checklists: "- [ ] thing" lines (NoteChecks.js). Ctrl+L makes a line a checklist item, Ctrl+Enter ticks it, Enter continues
 // the list; in read mode the pixel boxes tick with a click.
@@ -134,18 +134,18 @@ Pop {
             Keys.onPressed: e => {
                 let ctrl = e.modifiers & Qt.ControlModifier;
                 if (n.toolKey(e)) return;
-                if (e.key === Qt.Key_Escape) { if (n.query) n.query = ""; else n.close(); }
-                else if (ctrl && e.key === Qt.Key_N) n.add();
-                else if (ctrl && e.key === Qt.Key_Z) n.undo();
-                else if (ctrl && e.key === Qt.Key_C) n.copy();
-                else if (ctrl && e.key === Qt.Key_P) n.pin(n.cur);
-                else if (e.key === Qt.Key_Left) n.move(-1);
-                else if (e.key === Qt.Key_Right) n.move(1);
-                else if (e.key === Qt.Key_Up) n.move(-3);
-                else if (e.key === Qt.Key_Down) n.move(3);
-                else if (e.key === Qt.Key_Delete) n.bin(n.cur);
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (!n.cur) n.add(); else { n.read = false; pen.forceActiveFocus(); pen.cursorPosition = pen.length; } }
-                else if (e.key === Qt.Key_Backspace) n.query = n.query.slice(0, -1);
+                if (Vim.key(e, n.typing) === Qt.Key_Escape) { if (n.query) n.query = ""; else n.close(); }
+                else if (ctrl && Vim.key(e, n.typing) === Qt.Key_N) n.add();
+                else if (ctrl && Vim.key(e, n.typing) === Qt.Key_Z) n.undo();
+                else if (ctrl && Vim.key(e, n.typing) === Qt.Key_C) n.copy();
+                else if (ctrl && Vim.key(e, n.typing) === Qt.Key_P) n.pin(n.cur);
+                else if (Vim.key(e, n.typing) === Qt.Key_Left) n.move(-1);
+                else if (Vim.key(e, n.typing) === Qt.Key_Right) n.move(1);
+                else if (Vim.key(e, n.typing) === Qt.Key_Up) n.move(-3);
+                else if (Vim.key(e, n.typing) === Qt.Key_Down) n.move(3);
+                else if (Vim.key(e, n.typing) === Qt.Key_Delete) n.bin(n.cur);
+                else if (Vim.key(e, n.typing) === Qt.Key_Return || Vim.key(e, n.typing) === Qt.Key_Enter) { if (!n.cur) n.add(); else { n.read = false; pen.forceActiveFocus(); pen.cursorPosition = pen.length; } }
+                else if (Vim.key(e, n.typing) === Qt.Key_Backspace) n.query = n.query.slice(0, -1);
                 else if (!ctrl && e.text && e.text >= " ") n.query += e.text;
                 else return;
                 e.accepted = true;
@@ -226,7 +226,7 @@ Pop {
                 x: 16; y: 18; width: parent.width - 32; clip: true; selectByMouse: true
                 color: n.ink; selectionColor: Cute.accent; font { family: n.theme.font; pixelSize: 19 }
                 onTextChanged: n.touched()
-                Keys.onPressed: e => { if (e.key === Qt.Key_Escape) desk.forceActiveFocus(); else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Return || e.key === Qt.Key_Down) pen.forceActiveFocus(); else if (e.modifiers & Qt.ControlModifier && e.key === Qt.Key_N) n.add(); else return; e.accepted = true; }
+                Keys.onPressed: e => { if (Vim.key(e, n.typing) === Qt.Key_Escape) desk.forceActiveFocus(); else if (Vim.key(e, n.typing) === Qt.Key_Tab || Vim.key(e, n.typing) === Qt.Key_Return || Vim.key(e, n.typing) === Qt.Key_Down) pen.forceActiveFocus(); else if (e.modifiers & Qt.ControlModifier && Vim.key(e, n.typing) === Qt.Key_N) n.add(); else return; e.accepted = true; }
                 Text { visible: !parent.text; text: "name (or leave it)"; color: Qt.alpha(n.ink, 0.4); font: parent.font }
             }
             Flickable {
@@ -248,14 +248,14 @@ Pop {
                     onCursorRectangleChanged: flick.follow()
                     Keys.onPressed: e => {
                         let ctrl = e.modifiers & Qt.ControlModifier;
-                        if (e.key === Qt.Key_Escape) { n.save(); desk.forceActiveFocus(); }
-                        else if (ctrl && e.key === Qt.Key_N) n.add();
-                        else if (ctrl && e.key === Qt.Key_S) n.save();
-                        else if (ctrl && e.key === Qt.Key_L) n.checkLine();
-                        else if (ctrl && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) n.tickLine();
-                        else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && !(e.modifiers & Qt.ShiftModifier) && n.nextItem()) {}
-                        else if (e.key === Qt.Key_Tab) insert(cursorPosition, "    ");
-                        else if (e.key === Qt.Key_Backtab) head.forceActiveFocus();
+                        if (Vim.key(e, n.typing) === Qt.Key_Escape) { n.save(); desk.forceActiveFocus(); }
+                        else if (ctrl && Vim.key(e, n.typing) === Qt.Key_N) n.add();
+                        else if (ctrl && Vim.key(e, n.typing) === Qt.Key_S) n.save();
+                        else if (ctrl && Vim.key(e, n.typing) === Qt.Key_L) n.checkLine();
+                        else if (ctrl && (Vim.key(e, n.typing) === Qt.Key_Return || Vim.key(e, n.typing) === Qt.Key_Enter)) n.tickLine();
+                        else if ((Vim.key(e, n.typing) === Qt.Key_Return || Vim.key(e, n.typing) === Qt.Key_Enter) && !(e.modifiers & Qt.ShiftModifier) && n.nextItem()) {}
+                        else if (Vim.key(e, n.typing) === Qt.Key_Tab) insert(cursorPosition, "    ");
+                        else if (Vim.key(e, n.typing) === Qt.Key_Backtab) head.forceActiveFocus();
                         else return;
                         e.accepted = true;
                     }
@@ -300,9 +300,10 @@ Pop {
     }
     back: [
         Canvas {                    // kitchen: tiles and a checkered floor
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
             anchors.fill: parent; renderStrategy: Canvas.Immediate
             onPaint: {
-                let g = getContext("2d"), W = width, H = height, D = H - 72, wall = Qt.tint("#c97f8f", Qt.alpha(Cute.shade, 0.55)); g.clearRect(0, 0, W, H);
+                let g = getContext("2d"), W = width, H = height, D = H - 72, wall = Cute.isLight ? Cute.candy("#ff7fa0", 0.32) : Qt.tint("#c97f8f", Qt.alpha(Cute.shade, 0.55)); g.clearRect(0, 0, W, H);
                 g.fillStyle = String(wall); g.fillRect(0, 0, W, D);
                 g.fillStyle = String(Qt.lighter(wall, 1.13)); for (let y = 0; y < D; y += 40) g.fillRect(0, y, W, 3); for (let x = 20; x < W; x += 40) g.fillRect(x, 0, 3, D);
                 g.fillStyle = String(Qt.lighter(wall, 1.3)); for (let i = 0; i < 12; i++) { let x = 20 + (i * 7 % 22) * 40 + 17, y = (1 + i * 5 % 12) * 40 + 16; g.fillRect(x, y, 10, 10); g.fillRect(x - 4, y + 3, 18, 4); g.fillRect(x + 3, y - 4, 4, 18); }

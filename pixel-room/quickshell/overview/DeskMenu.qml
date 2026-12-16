@@ -30,7 +30,7 @@ PanelWindow {
         { icon: "󰕰", say: "wallpaper & desk settings", key: "", run: () => go(["qs", "-c", "overview", "ipc", "call", "workshop", "toggle", "wallpaper"]) },
         { icon: skinsHidden ? "󰈈" : "󰈉", say: skinsHidden ? "show the meter skins" : "hide the meter skins", key: "", run: () => { go(["qs", "ipc", "-c", "meter", "call", "meter", "toggleAll"]); } },
         { icon: "󰏘", say: "colours", key: "", run: () => go(["qs", "-c", "overview", "ipc", "call", "workshop", "toggle", "colours"]) },
-        { icon: "󰒓", say: "my workshop", key: "Super H", run: () => go(["qs", "-c", "overview", "ipc", "call", "workshop", "toggle", ""]) }
+        { icon: "󰒓", say: "my workshop", key: "Super ,", run: () => go(["qs", "-c", "overview", "ipc", "call", "workshop", "toggle", ""]) }
     ]
     function go(cmd) { close(); Quickshell.execDetached(cmd); }
     function at(x, y) { px = x; py = y; hot = -1; nightFile.reload(); open = true; Cute.sfx("tap"); keys.forceActiveFocus(); }
@@ -68,7 +68,7 @@ PanelWindow {
             scale: 0.9 + 0.1 * w.f
             transformOrigin: flipX ? (flipY ? Item.BottomRight : Item.TopRight) : (flipY ? Item.BottomLeft : Item.TopLeft)
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
-            PixBox { anchors.fill: parent; anchors.topMargin: 6; anchors.bottomMargin: -6; radius: 18; u: 4; color: Qt.alpha(Cute.shade, 0.6) }
+            PixBox { anchors.fill: parent; anchors.topMargin: 6; anchors.bottomMargin: -6; radius: 18; u: 4; color: Qt.alpha(Cute.drop, 0.6) }
             PixBox { anchors.fill: parent; radius: 18; u: 4; color: Cute.base; line: Qt.alpha(Cute.accent, 0.45) }
             Canvas {                            // grass and two mushrooms along the bottom
                 x: 6; y: card.height - 22; width: card.width - 12; height: 16; renderStrategy: Canvas.Immediate
@@ -138,12 +138,12 @@ PanelWindow {
         focus: true
         Keys.onPressed: e => {
             let n = 4 + w.rows.length;
-            if (e.key === Qt.Key_Escape) w.close();
-            else if (e.key === Qt.Key_Down) w.hot = w.hot < 0 ? 0 : w.hot < 4 ? 4 : Math.min(n - 1, w.hot + 1);
-            else if (e.key === Qt.Key_Up) w.hot = w.hot <= 4 ? (w.hot === 4 ? 0 : w.hot) : w.hot - 1;
-            else if (e.key === Qt.Key_Right) w.hot = w.hot < 0 ? 0 : w.hot < 3 ? w.hot + 1 : w.hot;
-            else if (e.key === Qt.Key_Left) w.hot = w.hot > 0 && w.hot < 4 ? w.hot - 1 : w.hot;
-            else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && w.hot >= 0) w.fire(w.hot);
+            if (Vim.key(e, false) === Qt.Key_Escape) w.close();
+            else if (Vim.key(e, false) === Qt.Key_Down) w.hot = w.hot < 0 ? 0 : w.hot < 4 ? 4 : Math.min(n - 1, w.hot + 1);
+            else if (Vim.key(e, false) === Qt.Key_Up) w.hot = w.hot <= 4 ? (w.hot === 4 ? 0 : w.hot) : w.hot - 1;
+            else if (Vim.key(e, false) === Qt.Key_Right) w.hot = w.hot < 0 ? 0 : w.hot < 3 ? w.hot + 1 : w.hot;
+            else if (Vim.key(e, false) === Qt.Key_Left) w.hot = w.hot > 0 && w.hot < 4 ? w.hot - 1 : w.hot;
+            else if ((Vim.key(e, false) === Qt.Key_Return || Vim.key(e, false) === Qt.Key_Enter || Vim.key(e, false) === Qt.Key_Space) && w.hot >= 0) w.fire(w.hot);
             else return;
             e.accepted = true;
         }

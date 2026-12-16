@@ -39,13 +39,13 @@ Pop {
             Keys.onPressed: e => {
                 if (n.toolKey(e)) return;
                 let order = ["timer", "watch", "pomo"], i = order.indexOf(Kitchen.mode);
-                if (e.key === Qt.Key_Escape) { if (n.typed) n.typed = ""; else n.close(); }
-                else if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter) n.go();
-                else if (e.key === Qt.Key_Left) n.mode(order[(i + 2) % 3]);
-                else if (e.key === Qt.Key_Right) n.mode(order[(i + 1) % 3]);
-                else if (e.key === Qt.Key_Up && n.timer) { Kitchen.add(60000); Cute.sfx("tick"); }
-                else if (e.key === Qt.Key_Down && n.timer) { Kitchen.add(-60000); Cute.sfx("tick"); }
-                else if (e.key === Qt.Key_Backspace) n.typed = n.typed.slice(0, -1);
+                if (Vim.key(e, true) === Qt.Key_Escape) { if (n.typed) n.typed = ""; else n.close(); }
+                else if (Vim.key(e, true) === Qt.Key_Space || Vim.key(e, true) === Qt.Key_Return || Vim.key(e, true) === Qt.Key_Enter) n.go();
+                else if (Vim.key(e, true) === Qt.Key_Left) n.mode(order[(i + 2) % 3]);
+                else if (Vim.key(e, true) === Qt.Key_Right) n.mode(order[(i + 1) % 3]);
+                else if (Vim.key(e, true) === Qt.Key_Up && n.timer) { Kitchen.add(60000); Cute.sfx("tick"); }
+                else if (Vim.key(e, true) === Qt.Key_Down && n.timer) { Kitchen.add(-60000); Cute.sfx("tick"); }
+                else if (Vim.key(e, true) === Qt.Key_Backspace) n.typed = n.typed.slice(0, -1);
                 else if (e.text === "r") n.reset();
                 else if (e.text === "l" && n.watch) { Kitchen.lap(); Cute.sfx("tick"); }
                 else if (e.text === "n" && n.pomo) { Kitchen.skip(); Cute.sfx("tick"); }
@@ -196,9 +196,10 @@ Pop {
 
     back: [
         Canvas {                        // bakery wall, warm wooden floor
+            readonly property bool lit: Cute.isLight; onLitChanged: requestPaint()      // repaint on light/dark switch
             anchors.fill: parent; renderStrategy: Canvas.Immediate
             onPaint: {
-                let g = getContext("2d"), W = width, H = height, D = 53 + 372, wall = Qt.tint("#c98a5a", Qt.alpha(Cute.shade, 0.6)), wood = Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.62)); g.clearRect(0, 0, W, H);
+                let g = getContext("2d"), W = width, H = height, D = 53 + 372, wall = Cute.isLight ? Cute.candy("#ff7fa0", 0.36) : Qt.tint("#c98a5a", Qt.alpha(Cute.shade, 0.6)), wood = Cute.isLight ? Cute.floorLight : Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.62)); g.clearRect(0, 0, W, H);      // light: strawberry brick, apricot floor (was beige)
                 g.fillStyle = String(wall); g.fillRect(0, 0, W, D);
                 g.fillStyle = String(Qt.lighter(wall, 1.12)); for (let y = 0, r = 0; y < D; y += 24, r++) { g.fillRect(0, y, W, 3); for (let x = r % 2 * 32; x < W; x += 64) g.fillRect(x, y, 3, 24); }
                 g.fillStyle = String(wood); g.fillRect(0, D, W, H - D); g.fillStyle = String(Qt.lighter(wood, 1.2)); g.fillRect(0, D, W, 4);
