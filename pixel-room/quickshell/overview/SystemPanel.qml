@@ -279,7 +279,7 @@ CutePanel {
                     Row {                   // the bar, in 8 px blocks
                         x: 38; y: 20; spacing: 2
                         Repeater {
-                            model: Math.max(1, Math.round(ar.modelData.secs / tp.apps[0].secs * 33))
+                            model: Math.min(33, Math.max(1, Math.round(ar.modelData.secs / tp.apps[0].secs * 33)))
                             Rectangle { width: 8; height: 10; color: tp.hues[ar.index % 6] }
                         }
                     }
@@ -296,7 +296,7 @@ CutePanel {
                     required property var modelData
                     required property int index
                     width: 36; height: 146
-                    readonly property int blocks: modelData.secs ? Math.max(1, Math.round(modelData.secs / tp.most * 10)) : 0
+                    readonly property int blocks: modelData.secs ? Math.min(10, Math.max(1, Math.round(modelData.secs / tp.most * 10))) : 0   // capped: for a moment `most` is still old (1), which asked for ~85,000 blocks and froze the panel for 6 s
                     Column {
                         anchors.bottom: lbl.top; anchors.bottomMargin: 4; anchors.horizontalCenter: parent.horizontalCenter; spacing: 2
                         Repeater { model: wd.blocks; Rectangle { width: 24; height: 8; color: wd.index === 6 ? Cute.pink : Cute.mauve } }
