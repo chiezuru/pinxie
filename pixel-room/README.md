@@ -14,6 +14,8 @@ Mochi the capybara lives in the bar.
 | ![aquarium](shots/aquarium.png) | ![shortcuts](shots/shortcuts.png) |
 | ![wallpapers](shots/wallpapers.png) | ![emoji](shots/emoji.png) |
 | ![burrow](shots/burrow.png) | ![lock](shots/lock.png) |
+| ![quick settings](shots/panel.png) | ![volume](shots/volume.png) |
+| ![draw](shots/draw.png) | ![workshop](shots/workshop.png) |
 
 ## What's inside
 
