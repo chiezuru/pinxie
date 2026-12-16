@@ -142,7 +142,8 @@ PanelWindow {
                     w.cx = Math.max(0, Math.min(width, m.x)); w.cy = Math.max(0, Math.min(height, m.y));
                     if (pressed) w.sel = Qt.rect(Math.min(ax, w.cx), Math.min(ay, w.cy), Math.abs(w.cx - ax), Math.abs(w.cy - ay));
                 }
-                onReleased: { let s = w.sel; w.sel = Qt.rect(0, 0, 0, 0); carry = false; if (s.width > 5 && s.height > 5) w.take(s.x, s.y, s.width, s.height); else w.click(); }
+                // a real copy: `let s = w.sel` stays linked to w.sel in Qt 6, so clearing w.sel emptied it and every drag became a click
+                onReleased: { let s = Qt.rect(w.sel.x, w.sel.y, w.sel.width, w.sel.height); w.sel = Qt.rect(0, 0, 0, 0); carry = false; if (s.width > 5 && s.height > 5) w.take(s.x, s.y, s.width, s.height); else w.click(); }
                 onExited: if (!pressed) w.cx = -1
             }
             Item {                          // magnifying glass, for pixel precision
