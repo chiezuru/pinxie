@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Bunny
+Description=A little mochi bunny hops while the laptop wakes up
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/bunny
+ScriptFile=/usr/share/plymouth/themes/bunny/bunny.script

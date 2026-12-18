@@ -14,6 +14,7 @@ Item {
     // The video + light take 0.5-2 s to start and freeze everything meanwhile, so they wait for `live` (after the
     // melt). Until then a still of the lit room, saved by the previous lock, stands in for them.
     property bool live: true
+    property bool busy: false                    // someone is typing: put off anything that stalls the screen
     readonly property string roomCache: Quickshell.env("HOME") + "/.cache/cute/lock-room.ppm"     // uncompressed: writing a PNG this big froze the lock for ~2 s
     readonly property bool quick: isVideo ? roomImg.status !== Image.Loading : still.status === Image.Ready
     property bool shown: false
@@ -143,10 +144,11 @@ Item {
         opacity: bd.settled ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: 450 } }
     }
-    Timer {                                      // keep the still fresh (the light changes through the day)
-        running: bd.isVideo && bd.settled; interval: 1500
-        onTriggered: bd.grabToImage(g => {                              // written beside it, then moved in, so a half-written file is never read
+    property bool grabbed: false
+    Timer {                                      // keep the still fresh (the light changes through the day): once per lock,
+        running: bd.isVideo && bd.settled && !bd.busy && !bd.grabbed; interval: 4000      // only after 4 s of no typing (it stalls ~0.5 s)
+        onTriggered: { bd.grabbed = true; bd.grabToImage(g => {                              // written beside it, then moved in, so a half-written file is never read
             if (g.saveToFile(bd.roomCache + ".new.ppm")) Quickshell.execDetached(["mv", "-f", bd.roomCache + ".new.ppm", bd.roomCache]);
-        })                                                          // (already at the screen's real pixel size)
+        }); }                                                          // (already at the screen's real pixel size)
     }
 }

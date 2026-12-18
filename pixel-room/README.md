@@ -38,6 +38,9 @@ when you're away and panics when the battery's low)
 - `quickshell/burrow`: burrow, the mole's file manager (super e). it's the file picker for other apps too
 - `quickshell/cutelock`: the lock screen, a kirby room title screen with a bunny. the desktop melts away
   in pixel columns when you lock hehe
+- `plymouth`: the boot splash! a little bunny hops while it wakes up, says brb when you restart, and falls
+  asleep with "good night..." when you shut down. it's extra, run `sudo plymouth/install.sh` if you want it
+  (it adds plymouth + `quiet splash` to grub)
 - `quickshell/idle`, `askpass`: idle stuff, and a little dragon that asks for your sudo password
 - `hypr`: hyprland config (lua, hyprland 0.57)
 - `bin`: the scripts everything calls (`cute-*`, `focus-mode`, `theme-toggle`, `cute-lock`, `burrow`, ...)

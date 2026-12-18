@@ -48,7 +48,7 @@ FocusScope {
         face.forceActiveFocus();
         if (inputActive) field.forceActiveFocus();
     }
-    Component.onCompleted: Qt.callLater(restoreFocus)
+    Component.onCompleted: { Qt.callLater(restoreFocus); maybeStart(); }
 
     function key(event) {
         if (event.isAutoRepeat && event.key !== Qt.Key_Backspace) { event.accepted = true; return; }
@@ -68,7 +68,14 @@ FocusScope {
     Keys.onPressed: event => face.key(event)
 
     property bool live: true                     // start the video + light (LockBody holds them back until the melt is done)
-    Backdrop { id: backdrop; path: face.backgroundPath; live: face.live }
+    // the video and the still-grab each stall the screen a moment, so they wait until you're not typing
+    // (latched: once the video runs it keeps running). Unlock straight away and the video never starts.
+    readonly property bool calm: !inputActive && field.text.length === 0
+    property bool started: false
+    function maybeStart() { if (live && calm) started = true; }
+    onLiveChanged: maybeStart()
+    onCalmChanged: maybeStart()
+    Backdrop { id: backdrop; path: face.backgroundPath; live: face.started; busy: !face.calm }
     readonly property bool ready: backdrop.quick
 
     MouseArea {
