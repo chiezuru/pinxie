@@ -17,7 +17,7 @@ Singleton {
     property int count: 0
     readonly property bool panelOpen: Panels.current === "system"
     onPanelOpenChanged: if (panelOpen) up = []
-    readonly property var list: mine ? items.map(i => ({ uid: i.uid, app: app(i.n), title: i.n.summary, body: plain(i.n.body), icon: pic(i.n), time: i.time, urgent: i.n.urgency === NotificationUrgency.Critical })) : filed
+    readonly property var list: Showcase.on ? Showcase.letters : mine ? items.map(i => ({ uid: i.uid, app: app(i.n), title: i.n.summary, body: plain(i.n.body), icon: pic(i.n), time: i.time, urgent: i.n.urgency === NotificationUrgency.Critical })) : filed
 
     FileView { path: Quickshell.shellPath("notes.json"); watchChanges: true; printErrors: false; onFileChanged: reload(); onLoaded: { try { } catch (e) {} r.known = true; } onLoadFailed: r.known = true }
     function bridge(...a) {}
@@ -46,13 +46,13 @@ Singleton {
     function get(uid) { return items.find(i => i.uid === uid) ?? null; }
     function pop(uid) {
         let i = get(uid);
-        if (!i || panelOpen || Cute.dnd && i.n.urgency !== NotificationUrgency.Critical) return;
+        if (!i || panelOpen || (Cute.dnd || Showcase.on) && i.n.urgency !== NotificationUrgency.Critical) return;      // showcase mode: no chats sliding in mid-film
         if (up.indexOf(uid) < 0) { up = [uid].concat(up).slice(0, 4); if (!(i.n.hints ?? {})["suppress-sound"] && !Cute.dnd) Cute.ping(); }
     }
     function hide(uid) { if (up.indexOf(uid) >= 0) up = up.filter(x => x !== uid); let i = get(uid); if (i && i.n.transient) i.n.expire(); }
     function forget(uid) { up = up.filter(x => x !== uid); items = items.filter(i => i.uid !== uid); }
     function dismiss(uid) { if (!mine) { filed = filed.filter(x => x.uid !== uid); bridge("dismiss", String(uid)); return; } let i = get(uid); if (i) i.n.dismiss(); }
-    function clear() { if (!mine) { filed = []; return; } for (let i of items.slice()) i.n.dismiss(); }
+    function clear() { if (Showcase.on) return; if (!mine) { filed = []; return; } for (let i of items.slice()) i.n.dismiss(); }
 
     // a click: do what the app wants, and bring its window up (also from a special workspace)
     function activate(uid) {

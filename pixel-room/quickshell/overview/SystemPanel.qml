@@ -73,10 +73,10 @@ CutePanel {
         property bool on
         property color tint: w.tint
         signal tapped()
-        width: 56; height: 56
+        width: 50; height: 50
         transform: Hop { press: tm.pressed }
         PixBox { anchors.fill: parent; radius: 16; color: t.on ? t.tint : Qt.alpha(Cute.wash, tm.containsMouse ? 0.16 : 0.08) }
-        PixIcon { anchors.centerIn: parent; anchors.verticalCenterOffset: tm.pressed ? 2 : 0; icon: t.icon; size: 32; color: t.on ? Cute.crust : Cute.text }
+        PixIcon { anchors.centerIn: parent; anchors.verticalCenterOffset: tm.pressed ? 2 : 0; icon: t.icon; size: 28; color: t.on ? Cute.crust : Cute.text }
         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onContainsMouseChanged: hint.over = containsMouse ? t.label + (t.on ? " · on" : " · off") : ""; onClicked: { Cute.sfx(t.on ? "off" : "on"); t.tapped(); hint.over = t.label; } }
     }
     component Power: Item {                 // `hold` ones fill up while you keep pressing, so nothing closes by accident
@@ -174,7 +174,7 @@ CutePanel {
             CuteIcon { size: 52; icon: "󰔛"; color: Qt.alpha(Cute.wash, 0.07); onTapped: w.turn("time") }
         }
         Row {
-            y: 272; width: parent.width; spacing: 12.8
+            y: 274; width: parent.width; spacing: (width - 7 * 50) / 6
             Round { icon: on ? "󰤨" : "󰤮"; label: "Wi-Fi"; tint: Cute.mint; on: Networking.wifiEnabled; onTapped: Networking.wifiEnabled = !on }
             Round { icon: on ? "󰂯" : "󰂲"; label: "Bluetooth"; tint: Cute.mauve; on: !!w.bt && w.bt.enabled; onTapped: if (w.bt) w.bt.enabled = !on }
             Round {
@@ -188,6 +188,7 @@ CutePanel {
             Round { icon: "󰖔"; label: "night light"; tint: Cute.peach; on: Cute.night; onTapped: w.run(Quickshell.env("HOME") + "/.local/bin/cute-set", "night", "toggle") }
             Round { icon: "󰅶"; label: "stay awake"; tint: Cute.butter; on: Cute.awake; onTapped: w.run(Quickshell.env("HOME") + "/.local/bin/cute-set", "awake", on ? "off" : "on") }
             Round { icon: "󰂛"; label: "quiet, no pop-ups"; tint: Cute.accent; on: Cute.dnd; onTapped: w.run(Quickshell.env("HOME") + "/.local/bin/cute-set", "dnd", on ? "off" : "on") }
+            Round { icon: "󰎁"; label: "showcase mode (Super+R)"; tint: Cute.mint; on: Showcase.on; onTapped: w.run(Quickshell.env("HOME") + "/.local/bin/cute-showcase", "toggle") }
         }
         Item {                              // a paper plane flies through the attic when airplane mode goes on
             id: plane

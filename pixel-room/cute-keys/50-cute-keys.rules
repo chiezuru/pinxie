@@ -1,0 +1,6 @@
+// my shell may start and stop the key helper for showcase mode (cute-keys.service), and nothing else
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" && action.lookup("unit") == "cute-keys.service" &&
+        (action.lookup("verb") == "start" || action.lookup("verb") == "stop") && subject.user == "@USER@")
+        return polkit.Result.YES;
+});

@@ -350,7 +350,8 @@ ShellRoot {
         function tab(): void { if (emojiBox.item) emojiBox.item.swap(); }
         function pick(): void { if (emojiBox.item) emojiBox.item.pick(); }
     }
-    CuteGate { theme: root }      // admin password pop-up (cute-polkit on|off, gate.json)
+    CuteGate { id: gate; theme: root }      // admin password pop-up (cute-polkit on|off, gate.json)
+    KeyCast { gate: gate }        // showcase mode: the keys I press, at the bottom (cute-showcase, Super+R)
     Toolbox { theme: root }       // Super+Shift+J notes, Super+K calculator, Super+Shift+Z M D timer, system, draw
     LazyLoader {                  // the screenshot drawing desk (cute-cam "draw on it", through ~/.local/share/cute-paint/satty)
         id: paintBox

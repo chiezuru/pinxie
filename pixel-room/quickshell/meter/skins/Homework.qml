@@ -18,11 +18,23 @@ Art {
     function dayNum(s) { let p = String(s).split("-").map(Number); return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]).getTime() : NaN; }
     function daysTo(s) { let t = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); return Math.round((dayNum(s) - t) / 86400000); }
     function words(n) { return n < -1 ? (-n) + " days late" : n === -1 ? "due yesterday" : n === 0 ? "due today" : n === 1 ? "due tomorrow" : "in " + n + " days"; }
+    // showcase mode (cute-showcase): make-believe plans from ~/.config/cute/showcase.json instead of mine
+    property bool showcase: false
+    property var demo: []
     readonly property var items: {
         let l = [];
+        if (showcase) { for (let e of demo) l.push({ title: e.title || "event", n: e.in || 0, time: e.time || "" }); return l.sort((a, b) => a.n - b.n).slice(0, 5); }
         for (let p in due) { let n = daysTo(due[p]); if (!isNaN(n) && n >= -7 && n <= 14) l.push({ title: p.split("/").filter(x => x).pop() || p, n: n, path: p }); }
         for (let e of events) { let n = daysTo(e.date); if (!isNaN(n) && n >= 0 && n <= 14 && !e.repeat) l.push({ title: e.title || "event", n: n, time: e.time || "" }); }
         return l.sort((a, b) => a.n - b.n).slice(0, 5);
+    }
+    FileView {
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/cute/showcase.json"; watchChanges: true; printErrors: false
+        onFileChanged: reload(); onLoaded: { try { r.showcase = JSON.parse(text()).on === true; } catch (e) { r.showcase = false; } } onLoadFailed: r.showcase = false
+    }
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/cute/showcase.json"; watchChanges: true; printErrors: false
+        onFileChanged: reload(); onLoaded: { try { r.demo = JSON.parse(text()).events || []; } catch (e) {} }
     }
     FileView {
         path: Quickshell.env("HOME") + "/.config/burrow/state.json"; watchChanges: true; printErrors: false

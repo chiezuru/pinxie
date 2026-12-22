@@ -43,6 +43,10 @@ hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd(cam .. "edit"), { lock
 hl.bind(mainMod .. " + ALT + SHIFT + S", hl.dsp.exec_cmd(cam .. "full"), { locked = true })
 hl.bind(mainMod .. " + CTRL + ALT + SHIFT + S", hl.dsp.exec_cmd(cam .. "full-edit"), { locked = true })
 
+-- Super+R: showcase mode, for recording (R = record): make-believe notes/clipboard/pins/calendar, quiet pop-ups and
+-- the keys I press on screen. It also goes on by itself while OBS records (cute-showcase.service).
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/cute-showcase toggle"))
+
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/.local/bin/cute-lock"), { locked = true })
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.local/bin/cute-lock"), { locked = true })
 

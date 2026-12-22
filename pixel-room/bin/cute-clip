@@ -5,6 +5,11 @@
 #   store text|image                 called by wl-paste for everything you copy (passwords marked as secret are skipped)
 umask 077
 db=${CUTE_CLIP_DB:-$HOME/.cache/cliphist/db}; pins=${CUTE_CLIP_PINS:-$HOME/.local/state/cute-clipboard/pins}
+# showcase mode (cute-showcase): the board shows make-believe instead; what I copy meanwhile is still kept in my real list
+show=${XDG_STATE_HOME:-$HOME/.local/state}/cute/showcase
+if [ -z "$CUTE_CLIP_DB" ] && grep -qs '"on": *true' "$show.json" && [ -d "$show" ]; then
+    [ "$1" = store ] && also=$show/clips.db || { db=$show/clips.db; pins=$show/clip-pins; }
+fi
 flag=$HOME/.config/quickshell/overview/clip.json
 C() { cliphist -db-path "$db" -max-items 300 -preview-width 300 "$@"; }
 pinfile() { local n=${1#p:}; [[ $n =~ ^[0-9a-f]{32}$ ]] && echo "$pins/$n"; }
@@ -15,7 +20,7 @@ case $1 in
         case $CLIPBOARD_STATE in sensitive | nil | clear) exit 0 ;; esac
         # a copied picture often brings a text version along: only keep the picture
         [ "$2" = text ] && wl-paste --list-types 2>/dev/null | grep -q '^image/' && exit 0
-        C store ;;
+        if [ -n "$also" ]; then t=$(mktemp); cat > "$t"; C store < "$t"; cliphist -db-path "$also" store < "$t"; rm -f "$t"; else C store; fi ;;
     list)
         for f in $(ls -t "$pins"); do
             t=$(file -b --mime-type "$pins/$f")

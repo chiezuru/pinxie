@@ -7,7 +7,8 @@ import Quickshell.Io
 //   [{ id, date: "2026-12-16", time: "14:00" or "", title, repeat: "" | "week" | "month" | "year" }]
 Singleton {
     id: r
-    property var list: []
+    property var mine: []               // my real events
+    readonly property var list: Showcase.on ? Showcase.events : mine       // what everything shows (make-believe in showcase mode)
     property bool ready: false          // read once without trouble; before that nothing is ever written
     property string trouble: ""
     readonly property var repeats: ["", "week", "month", "year"]
@@ -38,13 +39,13 @@ Singleton {
         }
         return { time: time, title: t || text.trim() };
     }
-    function put(l) { if (!ready) return false; list = l; file.setText(JSON.stringify(l, null, 1) + "\n"); return true; }
+    function put(l) { if (!ready || Showcase.on) return false; mine = l; file.setText(JSON.stringify(l, null, 1) + "\n"); return true; }
     function add(s, text, repeat, replaces) {       // replaces = id of the one being changed
         if (!text.trim() || !/^\d{4}-\d\d-\d\d$/.test(s)) return false;
-        let p = parse(text), old = list.find(e => e.id === replaces);
-        return put(list.filter(e => e !== old).concat([{ id: old ? old.id : Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), date: old ? old.date : s, time: p.time, title: p.title, repeat: repeat || "" }]));
+        let p = parse(text), old = mine.find(e => e.id === replaces);
+        return put(mine.filter(e => e !== old).concat([{ id: old ? old.id : Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), date: old ? old.date : s, time: p.time, title: p.title, repeat: repeat || "" }]));
     }
-    function remove(id) { return put(list.filter(e => e.id !== id)); }
+    function remove(id) { return put(mine.filter(e => e.id !== id)); }
 
     FileView {
         id: file
@@ -56,7 +57,7 @@ Singleton {
             try {
                 let j = JSON.parse(text());
                 if (!Array.isArray(j)) throw 0;
-                r.list = j.filter(e => e && e.id && e.date && e.title); r.ready = true; r.trouble = "";
+                r.mine = j.filter(e => e && e.id && e.date && e.title); r.ready = true; r.trouble = "";
             } catch (e) { r.ready = false; r.trouble = "events.json can't be read"; }       // never overwritten while it's broken
         }
         onLoadFailed: error => { if (error === FileViewError.FileNotFound) { r.ready = true; mk.running = true; } else r.trouble = "events.json can't be read"; }
@@ -69,7 +70,7 @@ Singleton {
     property var told: ({})
     function remind() {
         let soon = new Date(Date.now() + 600000), now = new Date(), s = iso(soon), hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
-        for (let e of on(s)) {
+        for (let e of mine.filter(x => happens(x, s))) {      // my real ones, also in showcase mode
             if (!e.time) continue;
             let at = date(s); at.setHours(+e.time.slice(0, 2), +e.time.slice(3));
             let key = e.id + s + e.time;
@@ -79,5 +80,5 @@ Singleton {
             Quickshell.execDetached(["notify-send", "-a", "Calendar", "-i", "x-office-calendar", "--", e.title, "at " + e.time + ", in " + left + (left === 1 ? " minute" : " minutes")]);
         }
     }
-    Timer { interval: 20000; repeat: true; running: r.list.some(e => e.time); triggeredOnStart: true; onTriggered: r.remind() }
+    Timer { interval: 20000; repeat: true; running: r.mine.some(e => e.time); triggeredOnStart: true; onTriggered: r.remind() }
 }

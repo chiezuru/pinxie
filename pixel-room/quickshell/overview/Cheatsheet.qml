@@ -80,7 +80,8 @@ Scope {
             ["Super Shift Z", "timer"],
             ["Super Shift M", "the aquarium: memory, processor"],
             ["Super Shift D", "draw"],
-            ["Super Z", "focus mode on or off", 11]] },
+            ["Super Z", "focus mode on or off", 11],
+            ["Super R", "showcase mode: make-believe stuff + my keys on screen, for recording"]] },
         { icon: "window", name: "windows", hint: "Shift carries, Ctrl sizes, Alt is the other way", tint: "#ff8fb1", rows: [
             ["Super Q", "close this window", 5],
             ["Super arrow_keys", "go to the next window over"],

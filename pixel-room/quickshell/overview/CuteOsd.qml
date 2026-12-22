@@ -11,7 +11,8 @@ import Quickshell.Services.Pipewire
 Scope {
     id: o
     property bool on: true
-    property string kind: ""                // volume | mic | light | caps
+    property string kind: ""                // volume | mic | light | caps | showcase
+    property bool showing: false            // showcase mode went on (cute-showcase)
     property bool open: false
     property bool alive: false
     property real light: 0
@@ -54,6 +55,7 @@ Scope {
         function sound(kind: string): void { o.show(kind); }            // volume | mic  ("show" is a word qs keeps for itself)
         function light(percent: int): void { o.light = percent; o.show("light"); }
         function caps(): void { locks.running = true; }
+        function showcase(state: string): void { o.showing = state === "on"; o.show("showcase"); }
         function status(): string { return (o.open ? "open " : o.alive ? "fading " : "gone ") + o.kind; }
     }
 
@@ -74,7 +76,8 @@ Scope {
 
             Item {
                 id: card
-                readonly property bool bar: o.kind !== "caps"
+                readonly property bool bar: o.kind !== "caps" && o.kind !== "showcase"
+                readonly property string words: o.kind === "showcase" ? (o.showing ? "showcase mode on! ✿" : "showcase mode off") : o.caps ? "CAPS LOCK ON" : "caps lock off"
                 readonly property bool off: o.kind === "volume" ? o.mute : o.kind === "mic" ? o.hush : false
                 readonly property int value: o.kind === "volume" ? o.vol : o.kind === "mic" ? o.gain : o.light
                 readonly property color tint: off ? Cute.overlay0 : ({ volume: Cute.accent, mic: Cute.mint, light: Cute.butter })[o.kind] ?? Cute.mauve
@@ -110,7 +113,7 @@ Scope {
                         icon: o.kind === "mic" ? (card.off ? "󰍭" : "󰍬") : card.off || o.vol === 0 ? "󰝟" : "󰕾"
                         size: 26; color: card.off ? Cute.overlay0 : Cute.text
                     }
-                    PixSprite { visible: !(o.kind === "volume" || o.kind === "mic"); anchors.verticalCenter: parent.verticalCenter; art: o.kind === "light" ? "sun" : "shift"; c: o.kind === "light" ? 2 : 3; accent: o.kind === "light" ? Cute.butter : o.caps ? Cute.accent : Cute.overlay0 }
+                    PixSprite { visible: !(o.kind === "volume" || o.kind === "mic"); anchors.verticalCenter: parent.verticalCenter; art: o.kind === "light" ? "sun" : o.kind === "showcase" ? "star" : "shift"; c: o.kind === "light" ? 2 : 3; accent: o.kind === "light" || o.kind === "showcase" && o.showing ? Cute.butter : o.caps ? Cute.accent : Cute.overlay0 }
                     Item {
                         visible: card.bar
                         width: 20 * 10 - 2; height: 24; anchors.verticalCenter: parent.verticalCenter
@@ -127,9 +130,9 @@ Scope {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        TextMetrics { id: wide; font { family: Cute.font; pixelSize: 18 } text: o.caps ? "CAPS LOCK ON" : "caps lock off" }
+                        TextMetrics { id: wide; font { family: Cute.font; pixelSize: 18 } text: card.words }
                         width: card.bar ? 44 : wide.advanceWidth; horizontalAlignment: card.bar ? Text.AlignRight : Text.AlignLeft
-                        text: !card.bar ? (o.caps ? "CAPS LOCK ON" : "caps lock off") : card.off ? "off" : card.value + "%"
+                        text: !card.bar ? card.words : card.off ? "off" : card.value + "%"
                         color: Cute.text; font { family: Cute.font; pixelSize: 18 }
                     }
                 }

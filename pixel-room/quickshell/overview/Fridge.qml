@@ -17,7 +17,9 @@ Pop {
     readonly property color steel: "#a9dcec"
     readonly property var papers: ["#fbe3a6", "#ffc8e6", "#b8efdf", "#dcc8ff", "#ffcfae"]
     readonly property var magnets: ["flower", "love", "star", "bow", "sparkle"]
-    readonly property string file: Quickshell.env("QUICK_NOTE_FILE") || (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/cute/quickactions/notes.json"
+    readonly property string mine: Quickshell.env("QUICK_NOTE_FILE") || (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/cute/quickactions/notes.json"
+    readonly property string file: Showcase.on ? Showcase.dir + "/notes.json" : mine      // showcase mode: a make-believe fridge (cute-showcase fills it)
+    onFileChanged: { later.stop(); dirty = false; fresh = false; cur = ""; store.reload(); }      // never carry a note from one fridge to the other
     property var notes: []
     property bool ok: false             // the file was read; before that nothing is ever written
     property string err: ""
