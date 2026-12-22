@@ -6,7 +6,7 @@
 #   ./install.sh --no-packages skip installing packages
 #   ./install.sh --extras      also install the apps the rice themes (Spotify + spicetify, Zen, Obsidian, LocalSend)
 #
-# Any file it would replace is copied first to ~/.local/state/chiezus-rice-backup/<date-time>/,
+# Any file it would replace is copied first to ~/.local/state/pinxie-backup/<date-time>/,
 # so you can always go back.
 set -euo pipefail
 
@@ -22,14 +22,14 @@ for a in "$@"; do
 done
 
 SRC="$(cd "$(dirname "$0")" && pwd)/pixel-room"
-BACKUP="$HOME/.local/state/chiezus-rice-backup/$(date +%Y%m%d-%H%M%S)"
+BACKUP="$HOME/.local/state/pinxie-backup/$(date +%Y%m%d-%H%M%S)"
 COPIED=()                                   # every file put in place, so their paths can be fixed for this user
 
 pink() { printf '\e[38;2;255;143;177m%s\e[0m\n' "$*"; }
 say()  { printf '  %s\n' "$*"; }
 run()  { if (( DRY )); then printf '  [dry run] %s\n' "$*"; else "$@"; fi; }
 
-[ -d "$SRC" ] || { echo "can't find $SRC: run this from the chiezus-rice folder"; exit 1; }
+[ -d "$SRC" ] || { echo "can't find $SRC: run this from the pinxie folder"; exit 1; }
 command -v pacman >/dev/null || { echo "this installer is for Arch Linux (pacman)"; exit 1; }
 (( EUID != 0 )) || { echo "run it as your normal user, not with sudo (it asks for your password when needed)"; exit 1; }
 

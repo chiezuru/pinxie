@@ -65,7 +65,7 @@ from the top of the repo:
 ./install.sh --extras    # + the themed apps: spotify w/ spicetify, zen, obsidian, localsend
 ```
 
-anything it replaces gets backed up to `~/.local/state/chiezus-rice-backup/<date-time>/` first, and it
+anything it replaces gets backed up to `~/.local/state/pinxie-backup/<date-time>/` first, and it
 swaps my username and paths in the files for yours. where everything goes:
 
 ```

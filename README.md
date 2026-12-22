@@ -7,7 +7,7 @@ my arch + hyprland rices, all pink and made from scratch <3
 ## install
 
 ```bash
-gh repo clone chiezuru/chiezus-rice && cd chiezus-rice
+gh repo clone chiezuru/pinxie && cd pinxie
 ./install.sh --dry-run   # peek first
 ./install.sh
 ```
