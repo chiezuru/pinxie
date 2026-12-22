@@ -1,4 +1,4 @@
-# ₊˚⊹ chiezu's rice ⊹˚₊
+# ₊˚⊹ pinxie ⊹˚₊
 
 my pink pixel desktop on arch + hyprland <3
 

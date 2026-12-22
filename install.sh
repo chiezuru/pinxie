@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chiezu's Rice installer: puts the Pixel Room rice on an Arch Linux machine.
+# pinxie installer: puts the Pixel Room rice on an Arch Linux machine.
 #
 #   ./install.sh               install everything
 #   ./install.sh --dry-run     only show what it would do (changes nothing)
@@ -33,7 +33,7 @@ run()  { if (( DRY )); then printf '  [dry run] %s\n' "$*"; else "$@"; fi; }
 command -v pacman >/dev/null || { echo "this installer is for Arch Linux (pacman)"; exit 1; }
 (( EUID != 0 )) || { echo "run it as your normal user, not with sudo (it asks for your password when needed)"; exit 1; }
 
-pink "✿ Chiezu's Rice installer$( (( DRY )) && echo ' (dry run: nothing will change)')"
+pink "✿ pinxie installer$( (( DRY )) && echo ' (dry run: nothing will change)')"
 
 # ---------- 1. packages ----------
 OFFICIAL=(

@@ -1,4 +1,4 @@
-# ₊˚⊹ chiezu's rice ⊹˚₊
+# ₊˚⊹ pinxie ⊹˚₊
 
 my arch + hyprland rices, all pink and made from scratch <3
 
