@@ -9,7 +9,7 @@ with one line {"ok": true, ...} or {"ok": false, "err": "..."}.
   trash SRC...              restore TRASHNAME...    untrash ORIGPATH...     delete SRC...      empty      trashlist
   mkdir PATH                touch PATH              template TEMPLATE DESTDIR
   compress OUT SRC...       (OUT ends in .zip, .tar.gz, .tar.xz, .tar.zst or .7z)
-  extract ARCHIVE DESTDIR   (DESTDIR "-" = a new folder next to the archive)
+  extract ARCHIVE DESTDIR [pw]   (DESTDIR "-" = a new folder next to the archive; pw = its password is on stdin. A locked one without it answers needpw)
   size PATH...              sum PATH               info PATH               chmod PATH OCTAL
   search ROOT QUERY HIDDEN(0/1) CONTENT(0/1)
   apps PATH                 setdefault PATH DESKTOPID
@@ -318,7 +318,8 @@ def cmd_template(tpl, dest):
 
 
 def run(cmd, cwd=None):
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    # no stdin: a tool that wants to ask something must fail, not wait forever (that would hold up every job behind it)
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=cwd)
     if r.returncode:
         raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else "it didn't work")
 
@@ -337,7 +338,27 @@ def cmd_compress(dest, srcs):
     out(ok=True, made=[t])
 
 
-def cmd_extract(arc, dest):
+def locked(arc):
+    """does this zip / 7z / rar need a password?"""
+    r = subprocess.run(["7z", "l", "-slt", "-p", "--", arc], stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace")
+    return "\nEncrypted = +" in r.stdout or "encrypted archive" in r.stdout + r.stderr
+
+
+def un7z(what, arc, pw):
+    """7z with the password on stdin, so it never shows in the process list; True = it worked, False = wrong password"""
+    r = subprocess.run(["7z", *what, "-y", "--", arc], input=pw + "\n", capture_output=True, text=True, errors="replace")
+    if r.returncode == 0:
+        return True
+    t = r.stdout + r.stderr
+    if "Wrong password" in t:
+        return False
+    raise RuntimeError(next((x for x in t.splitlines() if x.startswith("ERROR")), "it didn't work"))
+
+
+def cmd_extract(arc, dest, ask=""):
+    pw = sys.stdin.readline().rstrip("\n") if ask == "pw" else None
+    if pw is None and arc.lower().endswith((".zip", ".7z", ".rar")) and locked(arc):
+        return out(ok=False, needpw=True, err="“%s” needs a password" % os.path.basename(arc))
     n = os.path.basename(arc)
     stem = n
     for e in (".tar.gz", ".tar.xz", ".tar.zst", ".tar.bz2", ".tgz", ".zip", ".7z", ".rar", ".tar", ".gz", ".xz", ".zst", ".bz2"):
@@ -346,12 +367,25 @@ def cmd_extract(arc, dest):
             break
     if dest == "-":
         dest = unique(os.path.dirname(arc), stem)
+    fresh = not os.path.lexists(dest)
     os.makedirs(dest, exist_ok=True)
     prog(0.05, n, True)
-    if n.lower().endswith((".7z", ".rar")):
-        run(["7z", "x", "-y", "-o" + dest, arc])
-    else:
-        run(["bsdtar", "-xf", arc, "-C", dest])
+    good = False
+    try:
+        if pw is not None:
+            # a wrong password writes empty files: try it out first when the folder already has things in it
+            good = (fresh or un7z(["t"], arc, pw)) and un7z(["x", "-o" + dest], arc, pw)
+        else:
+            if n.lower().endswith((".7z", ".rar")):
+                run(["7z", "x", "-y", "-o" + dest, arc])
+            else:
+                run(["bsdtar", "-xf", arc, "-C", dest])
+            good = True
+    finally:
+        if fresh and not good:
+            shutil.rmtree(dest, ignore_errors=True)         # don't leave a half-made folder behind
+    if not good:
+        return out(ok=False, needpw=True, wrong=True, err="that password didn't open “%s”" % n)
     out(ok=True, made=[dest])
 
 
@@ -945,7 +979,7 @@ def main():
             "touch": lambda: cmd_touch(r[0]),
             "template": lambda: cmd_template(r[0], r[1]),
             "compress": lambda: cmd_compress(r[0], r[1:]),
-            "extract": lambda: cmd_extract(r[0], r[1]),
+            "extract": lambda: cmd_extract(*r[:3]),
             "size": lambda: cmd_size(r),
             "sum": lambda: cmd_sum(r[0]),
             "info": lambda: cmd_info(r[0]),

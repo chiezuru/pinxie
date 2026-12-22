@@ -152,7 +152,7 @@ Item {
         drag.target: dragger; drag.threshold: 10
         cursorShape: Store.settings.singleClick ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: m => {
-            bw.forceActiveFocus();
+            bw.grabKeys();
             if (m.button === Qt.LeftButton && !(m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) && !cell.picked) bw.pickOnly(cell.index);
             bw.dragUris = bw.selList().map(Store.url).join("\r\n");
             if (m.button === Qt.LeftButton) bw.prepDrag(cell.kind, cell.thumbUrl, cell.look && cell.look.color ? cell.look.color : "", cell.look && cell.look.art ? cell.look.art : "");

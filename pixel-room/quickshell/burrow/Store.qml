@@ -20,6 +20,18 @@ Singleton {
         queueCopies: true, terminal: "kitty --directory", sidebar: true, statusBar: true, animations: true, vim: false, sounds: false, visitors: true, sunSky: true
     })
     property var pins: []                  // folder paths
+    // showcase mode (cute-showcase, Super+R): the roots show make-believe pins (~/.config/cute/showcase.json); mine stay saved
+    property bool showcase: false
+    property var demoPins: []
+    readonly property var shownPins: showcase ? demoPins.map(n => home + "/" + n) : pins
+    FileView {
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/cute/showcase.json"; watchChanges: true; printErrors: false
+        onFileChanged: reload(); onLoaded: { try { st.showcase = JSON.parse(text()).on === true; } catch (e) { st.showcase = false; } } onLoadFailed: st.showcase = false
+    }
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/cute/showcase.json"; watchChanges: true; printErrors: false
+        onFileChanged: reload(); onLoaded: { try { st.demoPins = JSON.parse(text()).pins || []; } catch (e) {} }
+    }
     property var looks: ({})               // path -> { color: "#hex" or "", art: "owl" or "" }
     property var tagNames: [
         { n: "Important", c: "#ff8a99" }, { n: "Work", c: "#ffc39f" }, { n: "Fun", c: "#a3e6da" },
@@ -181,7 +193,8 @@ Singleton {
             if (j.state !== "wait") continue;
             if (busy && settings.queueCopies) break;
             j.state = "run"; busy = true;
-            j.proc = call(j.args, r => finish(j, r), l => { if (l.p !== undefined) { j.p = l.p; j.f = l.f || ""; touchJobs(); } });
+            j.proc = call(j.args, r => finish(j, r), l => { if (l.p !== undefined) { j.p = l.p; j.f = l.f || ""; touchJobs(); } }, j.o.pw);
+            j.o.pw = "";
         }
         touchJobs();
     }
@@ -194,6 +207,8 @@ Singleton {
             let s = j.o.say ? j.o.say(r) : "";
             if (s) news(s, "happy", !!e);
             if (r.made && r.made.length) changed(r.made);
+        } else if (r.needpw && j.o.needpw) {          // locked: ask for its password; the jobs behind it carry on
+            j.state = "done"; j.o.needpw(!!r.wrong);
         } else {
             news("oops: " + (r.err || "that didn't work"), "awake", false);
             if (j.o.failed) j.o.failed(r);
@@ -270,8 +285,9 @@ Singleton {
         job(["compress", out, ...paths], { title: "packing " + base(out), say: r => "packed into “" + base(r.made[0]) + "”",
             undo: r => ({ label: "compress", undo: [["trash", ...r.made]], redo: [["compress", out, ...paths]] }) });
     }
-    function extract(arc, dest) {
-        job(["extract", arc, dest], { title: "unpacking " + base(arc), say: r => "unpacked into “" + base(r.made[0]) + "”",
+    // needpw(wrong): called when the archive is locked (wrong = the password given didn't open it)
+    function extract(arc, dest, needpw, pw) {
+        job(["extract", arc, dest].concat(pw ? ["pw"] : []), { needpw: needpw, pw: pw || "", title: "unpacking " + base(arc), say: r => "unpacked into “" + base(r.made[0]) + "”",
             undo: r => ({ label: "extract", undo: [["trash", ...r.made]], redo: [["extract", arc, dest]] }) });
     }
 

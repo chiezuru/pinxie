@@ -16,7 +16,7 @@ Item {
     }
     readonly property var sections: {
         let s = [{ head: "", rows: places }];
-        if (Store.pins.length) s.push({ head: "pinned", rows: Store.pins.map(p => ({ n: Store.base(p), p: p, g: 0xF0403, pin: true })) });
+        if (Store.shownPins.length) s.push({ head: "pinned", rows: Store.shownPins.map(p => ({ n: Store.base(p), p: p, g: 0xF0403, pin: true })) });
         if (bw.marks.length) s.push({ head: "bookmarks", rows: bw.marks.map(m => ({ n: m.n, p: m.p, g: 0xF00C0 })) });
         s.push({ head: "tags", rows: Store.tagNames.map(t => ({ n: t.n, p: "tag://" + t.n, dot: t.c, tag: true })) });
         let d = [{ n: "Computer", p: "/", g: 0xF0379, use: bw.rootUse }];
@@ -82,7 +82,7 @@ Item {
                                 id: pm; anchors { fill: parent; rightMargin: ej.visible ? 40 : 0 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                 onClicked: m => {
-                                    bw.forceActiveFocus();
+                                    bw.grabKeys();
                                     if (m.button === Qt.RightButton) { bw.rootMenu(root.modelData, mapToItem(bw, m.x, m.y)); return; }
                                     if (m.button === Qt.MiddleButton) { if (root.modelData.p) bw.newTab(root.modelData.p, true); return; }
                                     bw.goRoot(root.modelData);

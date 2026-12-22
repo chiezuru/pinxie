@@ -55,7 +55,7 @@ ShellRoot {
                 for (let i = 0; i < inst.count; i++) { let w = inst.objectAt(i); if (w && !w.view.picking) normal++; }
                 if (normal > 1) remove(); else visible = false;
             }
-            onVisibleChanged: if (visible) b.forceActiveFocus()
+            onVisibleChanged: if (visible) b.grabKeys()
             onClosed: shut()
             property alias view: b
         }

@@ -57,6 +57,10 @@ FocusScope {
     signal newWindow(string path)
     anchors.fill: parent
     focus: true
+    // The list's own place for the keyboard. Focusing bw itself isn't enough: it's a FocusScope, so focus would go back to the
+    // text box that had it last (search, rename, path...) and Delete would edit that text instead of the picked file.
+    Item { id: hands; focus: true }
+    function grabKeys() { hands.forceActiveFocus(); }
 
     // ---------- the list on screen (one model for folders, search, recent, tags and Trash)
     ListModel { id: items }
@@ -292,11 +296,19 @@ FocusScope {
         if (isDir) { go(p); return; }
         if (picking) { pickOpen({ path: p, name: Store.base(p), dir: false }); return; }
         if (inTrash) { say("things in the Trash can't open. put it back first!", "awake"); return; }
-        say("opening " + Store.base(p) + "!", "happy"); hop.restart();
         let app = Store.fileApps[p];
+        if (!app && /\.(zip|7z|rar|tar|tgz|tar\.(gz|xz|zst|bz2))$/i.test(p)) {          // a packed file: unpack it into a new folder next to it
+            if (Store.jobs.some(j => j.args[0] === "extract" && j.args[1] === p && (j.state === "run" || j.state === "wait"))) return;
+            say("unpacking " + Store.base(p) + "!", "happy"); hop.restart();
+            unpack(p, "-"); return;
+        }
+        say("opening " + Store.base(p) + "!", "happy"); hop.restart();
         if (app) Quickshell.execDetached(["gtk-launch", app.replace(/\.desktop$/, ""), p]);
+        else if (/\.md$/i.test(p)) Quickshell.execDetached(["sh", "-c", noteSh, "sh", p, "obsidian://open?path=" + encodeURIComponent(p)]);
         else Quickshell.execDetached(["xdg-open", p]);
     }
+    // a note inside an Obsidian vault opens there; Obsidian can't open other .md files, so those get the normal text app
+    readonly property string noteSh: 'd=$1; while [ "$d" != / ] && [ -n "$d" ]; do d=$(dirname "$d"); [ -d "$d/.obsidian" ] && exec xdg-open "$2"; done; exec xdg-open "$1"'
     function openWithAsk(p) { let l = p ? [p] : selItems().filter(x => !x.dir).map(x => x.path); if (l.length) withDlg.show(l); }
     function terminal(p) { Quickshell.execDetached(["sh", "-c", (Store.settings.terminal || "kitty --directory") + ' "$1"', "sh", p]); say("a terminal, right here", "happy"); }
     function copyText(t) { Quickshell.execDetached(["wl-copy", "--", t]); }
@@ -422,8 +434,19 @@ FocusScope {
     function extractTo(p) {
         let stem = Store.base(p).replace(/\.(tar\.gz|tar\.xz|tar\.zst|tar\.bz2|tgz|zip|7z|rar|tar|gz|xz|zst|bz2|iso)$/i, "");
         ask.show({ title: "unpack to...", art: "chest", text: Store.dir(p) + "/" + stem, path: true, ok: "unpack", note: "Type the folder to unpack into. It's made if it isn't there.",
-                   onOk: t => Store.extract(p, t.startsWith("~") ? home + t.slice(1) : t) });
+                   onOk: t => unpack(p, t.startsWith("~") ? home + t.slice(1) : t) });
     }
+    // unpack, asking for a password when the archive has one. Several locked ones ask one after another.
+    property var locked: []
+    function unpack(p, dest, pw) { Store.extract(p, dest, wrong => { locked = locked.concat([{ p: p, dest: dest, wrong: wrong }]); askLocked(); }, pw); }
+    function askLocked() {
+        if (!locked.length || dialogUp) return;
+        let l = locked[0]; locked = locked.slice(1);
+        ask.show({ title: "unlock “" + Store.base(l.p) + "”", art: "dragon", secret: true, hint: "its password", ok: "unpack",
+                   note: l.wrong ? "That password didn't open it. Try again?" : "This one is locked. Type its password to unpack it.",
+                   onOk: pw => unpack(l.p, l.dest, pw) });
+    }
+    onDialogUpChanged: if (!dialogUp) Qt.callLater(askLocked)
     function newTagAsk(paths) {
         ask.show({ title: "a new tag", art: "bunny", text: "", hint: "tag name", ok: "make it", swatches: true,
                    onOk: (t, c) => { Store.addTag(t, c); if (paths.length) Store.toggleTag(paths, t); } });
@@ -753,7 +776,7 @@ FocusScope {
             { t: one ? "rename..." : "rename " + l.length + " things...", g: 0xF03EB, k: "F2", on: bw.virt !== "recent://", act: () => bw.renameAsk() },
             { sep: true },
             { t: "pack into", g: 0xF05C4, sub: () => [".zip", ".tar.gz", ".tar.xz", ".7z"].map(e => ({ t: e, act: () => bw.compressAsk(e) })) },
-            { t: "unpack here", g: 0xF06EB, on: fl.length > 0 && fl.length === its.length && fl.every(x => bw.isArchive(x.name)), act: () => { for (let x of fl) Store.extract(x.path, "-"); } },
+            { t: "unpack here", g: 0xF06EB, on: fl.length > 0 && fl.length === its.length && fl.every(x => bw.isArchive(x.name)), act: () => { for (let x of fl) bw.unpack(x.path, "-"); } },
             { t: "unpack to...", g: 0xF06EB, on: one && !it.dir && bw.isArchive(it.name), act: () => bw.extractTo(it.path) },
             { t: "tags", g: 0xF04F9, sub: () => bw.tagRows(l) },
             { t: "dress up the folder...", g: 0xF0E09, on: dirs.length === its.length, act: () => lookDlg.show(dirs.map(x => x.path)) },
@@ -874,6 +897,7 @@ FocusScope {
             && vimKey(ctrl && k === Qt.Key_R ? "r" : e.text, !!ctrl)) { e.accepted = true; return; }
         if (peek.open) {
             if (k === Qt.Key_Space || k === Qt.Key_Escape) peek.close();
+            else if (k === Qt.Key_Delete) { peek.close(); trashPicked(!!shift); }
             else if (k === Qt.Key_Right || k === Qt.Key_Down || k === Qt.Key_Left || k === Qt.Key_Up) {
                 moveCur(cur + (k === Qt.Key_Right || k === Qt.Key_Down ? 1 : -1)); let it = item(cur); if (it) peek.show(it.path, it.dir);
             } else if (k === Qt.Key_Return || k === Qt.Key_Enter) { let it = item(cur); peek.close(); if (it) openPath(it.path, it.dir); }
@@ -1131,7 +1155,7 @@ FocusScope {
                     opacity: modelData.on ? 1 : 0.4
                     PixBox { anchors.fill: parent; radius: 8; color: ma.containsMouse && modelData.on ? Cute.peach : Qt.tint(Cute.peach, Qt.alpha(Cute.shade, 0.35)); line: Qt.darker(Cute.crust, 1.2) }
                     Text { anchors.centerIn: parent; text: bw.g(modelData.g); color: Cute.crust; font { family: Cute.icons; pixelSize: 22 } }
-                    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: modelData.on; cursorShape: Qt.PointingHandCursor; onClicked: { modelData.act(); bw.forceActiveFocus(); } }
+                    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: modelData.on; cursorShape: Qt.PointingHandCursor; onClicked: { modelData.act(); bw.grabKeys(); } }
                 }
             }
             Item {
@@ -1145,9 +1169,9 @@ FocusScope {
                     clip: true; selectByMouse: true; selectionColor: Cute.pink
                     onTextChanged: bw.query = text
                     Keys.onPressed: e => {
-                        if (e.key === Qt.Key_Escape) { text = ""; bw.deep = false; bw.forceActiveFocus(); e.accepted = true; }
-                        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (!bw.deep && text) bw.deep = true; else { bw.forceActiveFocus(); bw.moveCur(0); } e.accepted = true; }
-                        else if (e.key === Qt.Key_Down) { bw.forceActiveFocus(); bw.moveCur(0); e.accepted = true; }
+                        if (e.key === Qt.Key_Escape) { text = ""; bw.deep = false; bw.grabKeys(); e.accepted = true; }
+                        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (!bw.deep && text) bw.deep = true; else { bw.grabKeys(); bw.moveCur(0); } e.accepted = true; }
+                        else if (e.key === Qt.Key_Down) { bw.grabKeys(); bw.moveCur(0); e.accepted = true; }
                     }
                     Text { visible: !search.text; text: "sniff for..."; color: Qt.alpha(Cute.shade, 0.45); font: search.font }
                 }
@@ -1207,7 +1231,7 @@ FocusScope {
                             Text { id: plank; x: 14; y: 5; text: modelData.n; color: Cute.crust; font { family: Cute.ui; pixelSize: 16; bold: parent.last } }
                             MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                                onClicked: m => { if (modelData.search) return; if (m.button === Qt.MiddleButton) bw.newTab(modelData.p, true); else bw.go(modelData.p); bw.forceActiveFocus(); }
+                                onClicked: m => { if (modelData.search) return; if (m.button === Qt.MiddleButton) bw.newTab(modelData.p, true); else bw.go(modelData.p); bw.grabKeys(); }
                                 onDoubleClicked: { pathBox.editing = true; pathEdit.text = bw.here; pathEdit.forceActiveFocus(); pathEdit.selectAll(); } }
                             DropArea { id: cdz; anchors.fill: parent; enabled: !modelData.search && modelData.p.startsWith("/") && modelData.p !== bw.here; onDropped: d => bw.dropInto(modelData.p, d) }
                         }
@@ -1234,8 +1258,8 @@ FocusScope {
                 selectByMouse: true; selectionColor: Cute.pink; clip: true
                 onActiveFocusChanged: if (!activeFocus) pathBox.editing = false
                 Keys.onPressed: e => {
-                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { pathBox.editing = false; bw.go(text.trim()); bw.forceActiveFocus(); e.accepted = true; }
-                    else if (e.key === Qt.Key_Escape) { pathBox.editing = false; bw.forceActiveFocus(); e.accepted = true; }
+                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { pathBox.editing = false; bw.go(text.trim()); bw.grabKeys(); e.accepted = true; }
+                    else if (e.key === Qt.Key_Escape) { pathBox.editing = false; bw.grabKeys(); e.accepted = true; }
                     else if (e.key === Qt.Key_Tab) {                       // finish a folder name
                         let t = text, d = t.slice(0, t.lastIndexOf("/") + 1);
                         complete.want = t.slice(d.length).toLowerCase(); complete.base = d;
@@ -1302,7 +1326,7 @@ FocusScope {
                         PixBox { anchors.fill: parent; radius: 8; color: tdz.containsDrag ? Cute.mint : parent.on ? Cute.pink : tm.containsMouse ? Qt.alpha(Cute.pink, 0.35) : Qt.alpha(Cute.pink, 0.15); line: parent.on ? Qt.darker(Cute.crust, 1.2) : "transparent" }
                         Text { id: tl; x: 12; width: Math.min(implicitWidth, 150); anchors.verticalCenter: parent.verticalCenter; text: parent.label; elide: Text.ElideRight; color: parent.on ? Cute.crust : Cute.text; font { family: Cute.ui; pixelSize: 15 } }
                         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton; cursorShape: Qt.PointingHandCursor
-                            onClicked: m => { if (m.button === Qt.MiddleButton) bw.closeTab(index); else bw.switchTab(index); bw.forceActiveFocus(); } }
+                            onClicked: m => { if (m.button === Qt.MiddleButton) bw.closeTab(index); else bw.switchTab(index); bw.grabKeys(); } }
                         Text { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: "×"; color: xm.containsMouse ? Cute.accent : parent.on ? Cute.crust : Cute.subtext; font { family: Cute.font; pixelSize: 18 }
                             MouseArea { id: xm; anchors { fill: parent; margins: -6 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bw.closeTab(index) } }
                         DropArea { id: tdz; anchors.fill: parent; enabled: !parent.on && !modelData.virt; onEntered: bw.switchTab(index) }
@@ -1342,7 +1366,7 @@ FocusScope {
                 property real lx: 0
                 property real ly: 0
                 onPressed: m => {
-                    bw.forceActiveFocus();
+                    bw.grabKeys();
                     if (m.button === Qt.RightButton) return;
                     a = Qt.point(m.x, m.y + files.contentY); band = true;
                     base0 = (m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) ? Object.assign({}, bw.sel) : {};
@@ -1474,7 +1498,7 @@ FocusScope {
                 onClicked: { let p = mapToItem(bw, 0, 0); menu.show(bw.pick.filters.map((f, i) => ({ t: f.name, check: i === bw.pickFilter, act: () => bw.pickFilter = i })), p.x, p.y - 200); }
             }
             Text { visible: bw.picking && bw.pick.mode === "save"; text: "name"; color: Cute.peach; font { family: Cute.font; pixelSize: 14 } anchors.verticalCenter: parent.verticalCenter }
-            Field { id: saveName; visible: bw.picking && bw.pick.mode === "save"; width: Math.max(120, Math.min(420, pickRight.x - 70 - (filterBtn.visible ? filterBtn.width + 10 : 0) - 16 - 20)); onAccepted: bw.pickAccept(); onEscaped: bw.forceActiveFocus() }
+            Field { id: saveName; visible: bw.picking && bw.pick.mode === "save"; width: Math.max(120, Math.min(420, pickRight.x - 70 - (filterBtn.visible ? filterBtn.width + 10 : 0) - 16 - 20)); onAccepted: bw.pickAccept(); onEscaped: bw.grabKeys() }
             Text {
                 visible: bw.picking && bw.pick.mode !== "save"; anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(40, Math.min(implicitWidth, pickRight.x - 16 - (filterBtn.visible ? filterBtn.width + 10 : 0) - 20)); elide: Text.ElideMiddle
@@ -1522,7 +1546,7 @@ FocusScope {
     }
 
     // ---- on top
-    Menu { id: menu; onOpenChanged: if (!open) bw.forceActiveFocus() }
+    Menu { id: menu; onOpenChanged: if (!open) bw.grabKeys() }
     QtObject {                                 // quick look loads only while it's in use (it holds a video player)
         id: peek
         property bool open: peekL.item ? peekL.item.open : false
@@ -1530,16 +1554,16 @@ FocusScope {
         function close() { if (peekL.item) peekL.item.close(); peekL.active = false; }
     }
     Loader { id: peekL; anchors.fill: parent; active: false; z: 45; sourceComponent: Peek { bw: me } }
-    AskDlg { id: ask; onClosed: bw.forceActiveFocus() }
-    ConfirmDlg { id: confirm; onClosed: bw.forceActiveFocus() }
-    PropsDlg { id: props; bw: me; onClosed: bw.forceActiveFocus() }
-    WithDlg { id: withDlg; bw: me; onClosed: bw.forceActiveFocus() }
-    LookDlg { id: lookDlg; onClosed: bw.forceActiveFocus() }
-    BatchDlg { id: batch; bw: me; onClosed: bw.forceActiveFocus() }
-    SetDlg { id: setDlg; onClosed: bw.forceActiveFocus() }
-    KeysDlg { id: keysDlg; onClosed: bw.forceActiveFocus() }
-    NetDlg { id: netDlg; bw: me; onClosed: bw.forceActiveFocus() }
-    SpaceDlg { id: spaceDlg; bw: me; onClosed: bw.forceActiveFocus() }
+    AskDlg { id: ask; onClosed: bw.grabKeys() }
+    ConfirmDlg { id: confirm; onClosed: bw.grabKeys() }
+    PropsDlg { id: props; bw: me; onClosed: bw.grabKeys() }
+    WithDlg { id: withDlg; bw: me; onClosed: bw.grabKeys() }
+    LookDlg { id: lookDlg; onClosed: bw.grabKeys() }
+    BatchDlg { id: batch; bw: me; onClosed: bw.grabKeys() }
+    SetDlg { id: setDlg; onClosed: bw.grabKeys() }
+    KeysDlg { id: keysDlg; onClosed: bw.grabKeys() }
+    NetDlg { id: netDlg; bw: me; onClosed: bw.grabKeys() }
+    SpaceDlg { id: spaceDlg; bw: me; onClosed: bw.grabKeys() }
 
     // for testing (ipc)
     function test(k) {
