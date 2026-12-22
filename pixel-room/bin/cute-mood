@@ -5,7 +5,9 @@
   cute-mood write FEELING [TEXT]  new entry; TEXT goes under "What happened?"; prints the note's path (JSON)
   cute-mood done | snooze MIN     remember today's check-in is done / ask again later
   cute-mood due                   "yes" if the evening check-in should show now
-Never reads existing entries."""
+  cute-mood month [YYYY-MM]       that month's entries (feeling, date, what happened) for the check-in's month and
+                                  days tabs (JSON). In showcase mode (cute-showcase): make-believe moods instead.
+Only "month" reads existing entries, and only to show them in my own pop-up."""
 import datetime, json, os, re, sys, urllib.parse
 
 H = os.path.expanduser("~")
@@ -38,6 +40,70 @@ def save_state(d):
     json.dump(d, open(STATE, "w"))
 
 
+def section(text, title):
+    """the words I wrote under a heading (without the grey hint line)"""
+    m = re.search(r"(?m)^## [^\n]*" + re.escape(title) + r"[^\n]*\n(.*?)(?=^## |\Z)", text, re.S)
+    if not m:
+        return ""
+    lines = [l for l in m.group(1).strip().split("\n") if not re.fullmatch(r"\*[^*].*\*", l.strip())]
+    return re.sub(r"\s+", " ", " ".join(lines)).strip()
+
+
+def showcase_on():
+    try:
+        return json.load(open((os.environ.get("XDG_STATE_HOME") or H + "/.local/state") + "/cute/showcase.json")).get("on") is True
+    except Exception:
+        return False
+
+
+def make_believe(ym):
+    import random
+    try:
+        words = json.load(open(H + "/.config/cute/showcase.json")).get("moods") or []
+    except Exception:
+        words = []
+    words = words or [["Happy", "a good day"]]
+    y, mo = map(int, ym.split("-"))
+    r, out, today = random.Random(ym), [], datetime.date.today()
+    d = datetime.date(y, mo, 1)
+    while d.month == mo and d <= today:
+        for _ in range(r.choice([0, 1, 1, 1, 1, 2])):
+            f, t = r.choice(words)
+            out.append({"f": f, "d": d.isoformat(), "t": "%02d:%02d" % (r.randint(9, 22), r.choice([0, 15, 30, 45])), "text": t, "open": ""})
+        d += datetime.timedelta(days=1)
+    return sorted(out, key=lambda e: (e["d"], e["t"]))
+
+
+def month(ym):
+    if showcase_on():
+        return make_believe(ym)
+    out, folder = [], BOOK + "/Entries"
+    for n in os.listdir(folder) if os.path.isdir(folder) else []:
+        if not n.endswith(".md"):
+            continue
+        p = folder + "/" + n
+        try:
+            text = open(p, encoding="utf-8").read()
+        except OSError:
+            continue
+        head = text.split("---", 2)[1] if text.startswith("---") and text.count("---") >= 2 else ""
+        f = re.search(r"(?m)^feeling:\s*(.+?)\s*$", head)
+        d = re.search(r"(?m)^date:\s*(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d))?", head)
+        if not f:
+            continue
+        if d:
+            day, at = d.group(1), d.group(2) or ""
+        else:                                   # no date written: when the file was made
+            t = datetime.datetime.fromtimestamp(os.path.getmtime(p)); day, at = t.strftime("%Y-%m-%d"), t.strftime("%H:%M")
+        if not day.startswith(ym):
+            continue
+        said = section(text, "What happened?") or section(text, "What went through my mind?")
+        rel = os.path.relpath(p, VAULT)[:-3]
+        out.append({"f": f.group(1).strip().strip("\"'"), "d": day, "t": at, "text": said[:400],
+                    "open": "obsidian://open?vault=" + urllib.parse.quote(os.path.basename(VAULT)) + "&file=" + urllib.parse.quote(rel)})
+    return sorted(out, key=lambda e: (e["d"], e["t"]))
+
+
 def main():
     a = sys.argv[1:] or ["feelings"]
     now = datetime.datetime.now()
@@ -67,6 +133,9 @@ def main():
         d = state(); d["done"] = today; d.pop("snooze", None); save_state(d); print(json.dumps({"ok": True}))
     elif a[0] == "snooze":
         d = state(); d["snooze"] = (now + datetime.timedelta(minutes=int(a[1]) if len(a) > 1 else 60)).timestamp(); save_state(d); print(json.dumps({"ok": True}))
+    elif a[0] == "month":
+        ym = a[1] if len(a) > 1 and re.fullmatch(r"\d{4}-\d\d", a[1]) else now.strftime("%Y-%m")
+        print(json.dumps({"ok": True, "month": ym, "entries": month(ym)}))
     elif a[0] == "due":
         d = state()
         ok = d.get("done") != today and (now.hour, now.minute) >= ASK_FROM and now.hour < ASK_UNTIL and now.timestamp() >= d.get("snooze", 0)

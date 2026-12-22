@@ -26,6 +26,133 @@ CAPY = """
 """                          # Mochi the capybara (the bar pet); the frames only differ in the legs
 
 ART = {
+# the evening check-in's mascots (MoodCheck.qml): kitty mochis, one per feeling (body = the feeling's colour)
+"moodhappy": full("""
+..ooo......ooo..
+.obkbo....obkbo.
+.obkboooooobkbo.
+.obbbbbbbbbbbbo.
+.obllbbbbbbbbbo.
+oblbbbbbbbbbbbbo
+obbbbbbbbbbbbbbo
+obbbmbbbbbbmbbbo
+obbmbmbbbbmbmbbo
+obbbbbbbbbbbbbbo
+obkkbbmbbmbbkkbo
+obbbbbbmmbbbbbbo
+obbbbbbbbbbbbbbo
+.obbbbbbbbbbbbo.
+.odbbbbbbbbbbdo.
+..ooddddddddoo..
+....oooooooo...."""),
+"moodsad": full("""
+..ooo......ooo..
+.obkbo....obkbo.
+.obkboooooobkbo.
+.obbbbbbbbbbbbo.
+.obllbbbbbbbbbo.
+oblbbbbbbbbbbbbo
+obbmbbbbbbbbmbbo
+obbbhmbbbbhmbbbo
+obbbmmbbbbmmbbbo
+obbbhbbbbbbbbbbo
+obkbhbbbbbbbbkbo
+obbbbbbmmbbbbbbo
+obbbbbmbbmbbbbbo
+.obbbbbbbbbbbbo.
+.odbbbbbbbbbbdo.
+..ooddddddddoo..
+....oooooooo...."""),
+"moodangry": full("""
+..ooo......ooo..
+.obkbo....obkbo.
+.obkboooooobkbo.
+.obbbbbbbbbbbbo.
+.obllbbbbbbabao.
+oblbbbbbbbbbabbo
+obbmbbbbbbbamabo
+obbbmmbbbbmmbbbo
+obbbmmbbbbmmbbbo
+obbbbbbbbbbbbbbo
+obkkbbbbbbbbkkbo
+obbbbbmmmmbbbbbo
+obbbbbbbbbbbbbbo
+.obbbbbbbbbbbbo.
+.odbbbbbbbbbbdo.
+..ooddddddddoo..
+....oooooooo...."""),
+"moodscared": full("""
+..ooo......ooo..
+.obkbo....obkbo.
+.obkboooooobkbo.
+.obbbbbbbbbbbbo.
+.obllbbbbbbbbbo.
+oblbbbbbbbbbbhbo
+obbbbbbbbbbbbhbo
+obbhhhbbbbhhhbbo
+obbhmhbbbbhmhbbo
+obbhhhbbbbhhhbbo
+obbbbbbbbbbbbbbo
+obbbbmbmbmbbbbbo
+obbbbbmbmbmbbbbo
+.obbbbbbbbbbbbo.
+.odbbbbbbbbbbdo.
+..ooddddddddoo..
+....oooooooo...."""),
+"moodsurprised": full("""
+..ooo......ooo..
+.obkbo....obkbo.
+.obkboooooobkbo.
+.obbbbbbbbbbbbo.
+.obllbbbbbbbbbo.
+oblbmmbbbbmmbbbo
+obbbbbbbbbbbbbbo
+obbbhmbbbbhmbbbo
+obbbmmbbbbmmbbbo
+obbbbbbbbbbbbbbo
+obkkbbbmmbbbkkbo
+obbbbbmaambbbbbo
+obbbbbbmmbbbbbbo
+.obbbbbbbbbbbbo.
+.odbbbbbbbbbbdo.
+..ooddddddddoo..
+....oooooooo...."""),
+"mooddisgusted": full("""
+..ooo......ooo..
+.obkbo....obkbo.
+.obkboooooobkbo.
+.obbbbbbbbbbbbo.
+.obllbbbbbbbbbo.
+oblbbbbbbbbbbbbo
+obbmmbbbbbbmmbbo
+obbbbbbbbbbbbbbo
+obbmmmbbbbmmmbbo
+obbbbbbbbbbbbbbo
+obbbbbmbmbmbbbbo
+obbbbmbmbmbbbbbo
+obbbbbbbaabbbbbo
+.obbbbbbbabbbbo.
+.odbbbbbbbbbbdo.
+..ooddddddddoo..
+....oooooooo...."""),
+"moodunsure": full("""
+..ooo......ooo..
+.obkbo....obkbo.
+.obkboooooobkbo.
+.obbbbbbbbbbbbo.
+.obllbbbbbbbbbo.
+oblbbbbbbbmmbbbo
+obbmmmbbbbbbmbbo
+obbbbbbbbbbbbbbo
+obbbmmbbbbmmbbbo
+obbbbbbbbbbbbbbo
+obkkbbbbmmbbkkbo
+obbbbbmmbbbbbbbo
+obbbbbbbbbbbbbbo
+.obbbbbbbbbbbbo.
+.odbbbbbbbbbbdo.
+..ooddddddddoo..
+....oooooooo...."""),
 "cat": half("""
 ..oo......
 .obbo.....
