@@ -14,4 +14,4 @@ gh repo clone chiezuru/pinxie && cd pinxie
 
 ![pixel room](pixel-room/shots/desktop.png)
 
-▶ [watch me click through everything!!](pixel-room/shots/showcase.mp4) (2 min, no sound)
+▶ [watch me click through everything!!](pixel-room/shots/showcase.mp4) (2 min, sound on!! ♪)
