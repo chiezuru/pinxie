@@ -28,7 +28,11 @@ when you're away and panics when the battery's low)
   the toolbox (notes fridge, piggy calculator, bear oven, computer aquarium, fox studio), the workshop
   for settings (super ,), the book of shortcuts, emoji + wallpaper pickers, clipboard history, the puppy
   screenshot camera with its paint desk, the chameleon colour picker, the quick note typewriter, a little
-  mood check-in at night, and the drip when you close a window
+  mood check-in at night with kitty mochis (super shift e, it has a pixel calendar of your month + your
+  days written out), and the drip when you close a window
+- showcase mode (super r): for recording! my notes, clipboard, calendar and letters swap to make-believe
+  cute stuff and the keys i press show up as little keycaps at the bottom. it turns on by itself while obs
+  records :3 the fake stuff lives in `cute/showcase.json`, change it however you like
 - `quickshell/wall`: the room wallpaper. the light follows the real sun and weather (yes it rains in
   there), it gets dim at bedtime, she stretches when you've been on the laptop too long, and the blinds
   come down in focus mode
@@ -38,6 +42,8 @@ when you're away and panics when the battery's low)
 - `quickshell/burrow`: burrow, the mole's file manager (super e). it's the file picker for other apps too
 - `quickshell/cutelock`: the lock screen, a kirby room title screen with a bunny. the desktop melts away
   in pixel columns when you lock hehe
+- `cute-keys`: the helper that shows your keys in showcase mode. it's extra and it reads your keyboard, so
+  it needs `sudo cute-keys/install.sh` (it only listens while showcase mode is on, and hides on password boxes)
 - `plymouth`: the boot splash! a little bunny hops while it wakes up, says brb when you restart, and falls
   asleep with "good night..." when you shut down. it's extra, run `sudo plymouth/install.sh` if you want it
   (it adds plymouth + `quiet splash` to grub)

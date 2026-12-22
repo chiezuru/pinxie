@@ -125,6 +125,7 @@ fi
 pink "5. services"
 run systemctl --user daemon-reload
 run systemctl --user enable --now cute-romaji.service
+run systemctl --user enable --now cute-showcase.service
 if (( ASUS )); then run systemctl --user enable --now kbd-palette.service
 else say "not an ASUS laptop: skipping the keyboard colour service"; fi
 
@@ -137,5 +138,6 @@ done
 [ -f "$HOME/.config/cute/place.json" ] || say "• for the real sun and weather: echo '{\"lat\": YOUR_LAT, \"lon\": YOUR_LON}' > ~/.config/cute/place.json"
 fc-list | grep -qi "Pixelon UI" || say "• install the Pixelon pixel font (not included: it's someone else's font, see the README)"
 say "• check ~/.config/hypr/config/monitors.lua matches your screen (it's set up for a 2880x1800 laptop at scale 2)"
+say "• want your keys on screen in showcase mode (super r)? run: sudo $SRC/cute-keys/install.sh"
 say "• log out and pick Hyprland (uwsm) at the login screen"
 (( DRY )) && pink "dry run finished: nothing was changed." || pink "✿ done! welcome to the pixel room."
