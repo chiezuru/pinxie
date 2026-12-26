@@ -1,6 +1,7 @@
 // Network (Super+N): a little galaxy. The alien in the middle is your connection, everything nearby orbits around it
 // (closer and bigger = stronger signal, ♥ = saved). Hold a planet to connect (or disconnect); new ones ask
 // for the password below after a normal click.
+// Right click a planet, the UFO or a ship: a little menu (connect, forget, password, join by itself, copy...).
 // Keys: left Wi-Fi, right Bluetooth · Esc.
 // Office networks (802.1x) ask for a name and password here (nmcli, PEAP + MSCHAPv2, the usual kind, e.g. eduroam).
 // Pairing a new Bluetooth device runs bluetoothctl as the pairing helper, so codes show up here.
@@ -117,6 +118,71 @@ CutePanel {
         if (joining) return;
         if (x.known || isOpen(x)) { asking = null; x.connect(); } else asking = x;
     }
+    // ---- right click: a little menu for a planet (Wi-Fi), the UFO (the one you're on) or a ship (Bluetooth)
+    property var menuFor: null
+    property bool menuBt: false
+    property bool menuOpen: false
+    property real menuX: 0
+    property real menuY: 0
+    property int menuHot: -1
+    property string menuAuto: ""        // "yes" / "no": does this saved Wi-Fi join by itself (asked from nmcli)
+    function menuAt(x, from, mx, my) {
+        let p = from.mapToItem(menuLayer, mx, my);
+        menuFor = x; menuBt = blue; menuX = p.x; menuY = p.y; menuHot = -1; menuAuto = ""; tip = "";
+        if (!blue && x.known) nm.ask(["auto", x.name], t => { if (w.menuFor === x) w.menuAuto = t; });
+        menuOpen = true; Cute.sfx("tick"); menuCard.forceActiveFocus();
+    }
+    function shutMenu() { if (!menuOpen) return; menuOpen = false; focusSoon(); }
+    function menuRun(i) { let r = menuRows[i]; if (!r) return; shutMenu(); Cute.click(); r.run(); }
+    function copy(t) { Quickshell.execDetached(["wl-copy", "--", String(t)]); note = "copied ♡"; noteBye.restart(); }
+    Timer { id: noteBye; interval: 8000; onTriggered: if (/^(copied|password:|no password|forgot|join by itself|couldn't change)/.test(w.note)) w.note = "" }
+    readonly property string menuTitle: menuFor ? String(menuFor.name || menuFor.address || "") : ""
+    readonly property string menuSub: {
+        let x = menuFor; if (!x) return "";
+        if (menuBt) return [x.connected ? "docked" : x.paired ? "paired" : "new", x.batteryAvailable ? "battery " + Math.round(x.battery * 100) + "%" : "", x.trusted ? "trusted" : ""].filter(t => t).join(" · ");
+        return ["signal " + Math.round(x.signalStrength * 100) + "%", isOpen(x) ? "open" : office(x) ? "office login" : "locked", x.known ? "saved ♥" : ""].filter(t => t).join(" · ");
+    }
+    readonly property var menuRows: {
+        let x = menuFor, r = []; if (!x) return r;
+        if (menuBt) {
+            r.push(x.connected ? { i: "󰂲", t: "undock (disconnect)", run: () => x.disconnect() }
+                 : x.paired ? { i: "󰂯", t: "dock (connect)", run: () => x.connect() }
+                 : { i: "󰌷", t: "pair", run: () => w.pairBt(x) });
+            if (x.paired) r.push({ i: "󰕥", t: x.trusted ? "stop trusting it" : "trust it (docks by itself)", run: () => { x.trusted = !x.trusted; } });
+            r.push({ i: "󰆏", t: "copy its address", run: () => w.copy(x.address) });
+            if (x.paired) r.push({ i: "󰆴", t: "forget it", bad: true, run: () => { let n = x.name || x.address; x.forget(); w.note = "forgot " + n; noteBye.restart(); } });
+        } else {
+            r.push(x.connected ? { i: "󰖪", t: "disconnect", run: () => x.disconnect() }
+                 : { i: "󰖩", t: x.known || isOpen(x) ? "connect" : office(x) ? "log in…" : "join with a password…", run: () => w.tap(x) });
+            if (x.known && menuAuto) r.push({ i: "󰁪", t: "join by itself: " + (menuAuto === "yes" ? "on" : "off"), run: () => {
+                let n = x.name, v = w.menuAuto === "yes" ? "no" : "yes";
+                nm.ask(["setauto", n, v], t => { w.note = t ? "join by itself: " + (t === "yes" ? "on" : "off") + " for " + n : "couldn't change that, sorry"; noteBye.restart(); }); } });
+            if (x.known && !Showcase.on) r.push({ i: "󰌆", t: "show the password", run: () => {
+                nm.ask(["psk", x.name], t => { w.note = t ? "password: " + t : "no password saved"; noteBye.restart(); }); } });
+            r.push({ i: "󰆏", t: "copy the name", run: () => w.copy(x.name) });
+            if (x.known) r.push({ i: "󰆴", t: "forget it", bad: true, run: () => { let n = x.name; x.forget(); w.note = "forgot " + n; noteBye.restart(); } });
+            r.push({ i: "󰒓", t: "more settings…", run: () => { w.close(); Quickshell.execDetached(["nm-connection-editor"]); } });
+        }
+        return r;
+    }
+    onBlueChanged: shutMenu()
+    onPowerChanged: shutMenu()
+    Process {                           // saved Wi-Fi things, found by its network name: auto NAME · psk NAME · setauto NAME yes|no
+        id: nm
+        property var then: null
+        function ask(a, f) { if (running) return; then = f; command = ["sh", "-c", 'ssid="$2"; c=""
+            for u in $(nmcli -g UUID,TYPE connection show | sed -n "s/:802-11-wireless$//p"); do
+                [ "$(nmcli -g 802-11-wireless.ssid connection show uuid "$u")" = "$ssid" ] && { c=$u; break; }
+            done
+            [ -n "$c" ] || exit 0
+            case "$1" in
+                auto) nmcli -g connection.autoconnect connection show uuid "$c" ;;
+                psk) nmcli -s -g 802-11-wireless-security.psk connection show uuid "$c" ;;
+                setauto) nmcli connection modify uuid "$c" connection.autoconnect "$3" && echo "$3" ;;
+            esac', "nm"].concat(a); running = true; }
+        stdout: StdioCollector { onStreamFinished: { let f = nm.then; nm.then = null; if (f) f(text.trim()); } }
+    }
+
     // keyboard: ← → (h l) Wi-Fi / Bluetooth · ↑ ↓ (k j) choose a planet or ship · Enter joins it
     property int pick: -1
     onAroundChanged: if (pick >= around.length) pick = around.length - 1
@@ -322,12 +388,12 @@ CutePanel {
                     color: pm.containsMouse || pl.linked || pl.chosen ? Cute.text : Cute.subtext
                     font { family: Cute.font; pixelSize: 14 }
                 }
-                MouseArea { id: pm; x: -38; y: -34; width: 76; height: 84; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onContainsMouseChanged: { sky.busy += containsMouse ? 1 : -1; w.tip = containsMouse ? what() : ""; if (!containsMouse) pl.letGo(); }
-                    function what() { let d = pl.modelData; return !w.needsHold(d) ? "click to join" : "hold to " + (pl.linked ? "disconnect" : w.blue && !d.paired ? "pair" : "connect"); }
-                    onPressed: { if (w.needsHold(pl.modelData) && !pl.working) { w.note = ""; w.tip = "keep holding…"; fill.restart(); } }
+                MouseArea { id: pm; x: -38; y: -34; width: 76; height: 84; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onContainsMouseChanged: { sky.busy += containsMouse ? 1 : -1; w.tip = containsMouse ? what() : ""; if (!containsMouse) pl.letGo(); }
+                    function what() { let d = pl.modelData; return (!w.needsHold(d) ? "click to join" : "hold to " + (pl.linked ? "disconnect" : w.blue && !d.paired ? "pair" : "connect")) + " · right click for more"; }
+                    onPressed: e => { if (e.button === Qt.RightButton) { pl.letGo(); w.menuAt(pl.modelData, pm, e.x, e.y); return; } if (w.needsHold(pl.modelData) && !pl.working) { w.note = ""; w.tip = "keep holding…"; fill.restart(); } }
                     onReleased: pl.letGo()
                     onCanceled: pl.letGo()
-                    onClicked: if (!w.needsHold(pl.modelData)) { hop.go(); w.tap(pl.modelData); }
+                    onClicked: e => { if (e.button === Qt.LeftButton && !w.needsHold(pl.modelData)) { hop.go(); w.tap(pl.modelData); } }
                 }
                 Connections {
                     target: pl.modelData
@@ -482,7 +548,7 @@ CutePanel {
                         font { family: Cute.font; pixelSize: 14 }
                     }
                     Row {                       // fuel gauge = battery
-                        visible: sh.modelData.batteryAvailable
+                        visible: !!sh.modelData.batteryAvailable
                         anchors.horizontalCenter: parent.horizontalCenter; spacing: 2
                         readonly property real lvl: sh.modelData.battery || 0
                         Repeater { model: 5; Rectangle { required property int index; width: 6; height: 6; color: (index + 0.5) / 5 <= parent.lvl ? (parent.lvl <= 0.2 ? Cute.accent : parent.lvl <= 0.5 ? Cute.butter : Cute.mint) : Qt.alpha(Cute.wash, 0.18) } }
@@ -490,9 +556,9 @@ CutePanel {
                     Text { visible: !sh.modelData.paired && !sh.working; anchors.horizontalCenter: parent.horizontalCenter; text: "new!"; color: Cute.butter; font { family: Cute.font; pixelSize: 12 } }
                 }
                 Component.onDestruction: if (sm.containsMouse) sky.busy--
-                MouseArea { id: sm; x: -42; y: -26; width: 84; height: 70; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onContainsMouseChanged: { sky.busy += containsMouse ? 1 : -1; w.tip = containsMouse ? "hold to " + (sh.linked ? "undock" : !sh.modelData.paired ? "pair" : "dock") : ""; if (!containsMouse) sh.letGo(); }
-                    onPressed: { if (!sh.working) { w.note = ""; w.tip = "keep holding…"; sfill.restart(); } }
+                MouseArea { id: sm; x: -42; y: -26; width: 84; height: 70; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onContainsMouseChanged: { sky.busy += containsMouse ? 1 : -1; w.tip = containsMouse ? "hold to " + (sh.linked ? "undock" : !sh.modelData.paired ? "pair" : "dock") + " · right click for more" : ""; if (!containsMouse) sh.letGo(); }
+                    onPressed: e => { if (e.button === Qt.RightButton) { sh.letGo(); w.menuAt(sh.modelData, sm, e.x, e.y); return; } if (!sh.working) { w.note = ""; w.tip = "keep holding…"; sfill.restart(); } }
                     onReleased: sh.letGo()
                     onCanceled: sh.letGo()
                 }
@@ -509,7 +575,9 @@ CutePanel {
             art: "ufo"; c: 5; body: w.blue ? Cute.pink : Cute.mint; accent: w.power ? Cute.butter : Cute.overlay0; look: w.look; alive: w.shown && w.power
             x: w.cx - width / 2; y: w.cy - 64 + (lamp ? 4 : 0)
             mood: !w.power ? "sleepy" : cm.containsMouse ? "happy" : "awake"
-            MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true }
+            MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onPressed: e => { if (e.button === Qt.RightButton && w.here) w.menuAt(w.here, cm, e.x, e.y); }
+                onContainsMouseChanged: if (w.here && !w.note) w.tip = containsMouse ? "right click for more" : "" }
         }
         Column {
             x: w.cx - width / 2; y: w.cy + 34
@@ -552,6 +620,66 @@ CutePanel {
             MouseArea { id: fm; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Cute.click(); w.bt.discovering = !w.bt.discovering; } }
         }
     }
+    Item {                              // the right-click menu (and a catcher for clicks outside it)
+        id: menuLayer
+        anchors.fill: parent
+        z: 50
+        visible: mf > 0
+        property real mf: w.menuOpen ? 1 : 0
+        Behavior on mf { NumberAnimation { duration: w.menuOpen ? 160 : 100; easing.type: Easing.OutCubic } }
+        MouseArea { anchors.fill: parent; enabled: w.menuOpen; acceptedButtons: Qt.LeftButton | Qt.RightButton; onPressed: w.shutMenu() }
+        FocusScope {
+            id: menuCard
+            width: 260; height: head.height + list.height + 20
+            x: Math.max(-12, Math.min(w.menuX + 4, menuLayer.width - width + 12))
+            y: Math.max(-12, Math.min(w.menuY + 4, menuLayer.height - height + 12))
+            opacity: menuLayer.mf
+            scale: 0.85 + 0.15 * menuLayer.mf
+            transformOrigin: Item.TopLeft
+            Keys.onPressed: e => {
+                let k = Vim.key(e, false), n = w.menuRows.length;
+                if (k === Qt.Key_Escape) w.shutMenu();
+                else if (k === Qt.Key_Down && n) { w.menuHot = (w.menuHot + 1) % n; Cute.sfx("tick"); }
+                else if (k === Qt.Key_Up && n) { w.menuHot = w.menuHot < 0 ? n - 1 : (w.menuHot - 1 + n) % n; Cute.sfx("tick"); }
+                else if (k === Qt.Key_Return || k === Qt.Key_Enter) w.menuRun(Math.max(0, w.menuHot));
+                e.accepted = true;      // nothing reaches the panel while the menu is open
+            }
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }      // clicks on the card stay on the card
+            PixBox { anchors.fill: parent; radius: 14; color: Cute.shade; line: w.hue }
+            Column {
+                id: head
+                x: 16; y: 12; width: parent.width - 32; spacing: 2
+                Row {
+                    spacing: 8
+                    PixIcon { anchors.verticalCenter: parent.verticalCenter; icon: w.menuBt ? "󰂯" : "󰖩"; size: 18; color: w.hue }
+                    Text { anchors.verticalCenter: parent.verticalCenter; width: head.width - 30; elide: Text.ElideRight; textFormat: Text.PlainText; text: w.menuTitle; color: Cute.text; font { family: Cute.font; pixelSize: 16 } }
+                }
+                Text { width: parent.width; elide: Text.ElideRight; text: w.menuSub; color: Cute.subtext; font { family: Cute.font; pixelSize: 12 } }
+                Item { width: 1; height: 6 }
+            }
+            Column {
+                id: list
+                x: 8; y: head.y + head.height; width: parent.width - 16
+                Repeater {
+                    model: w.menuRows
+                    Item {
+                        id: row
+                        required property var modelData
+                        required property int index
+                        readonly property bool hot: w.menuHot === index
+                        width: list.width; height: 34
+                        PixBox { anchors.fill: parent; radius: 8; u: 3; color: row.modelData.bad ? Qt.alpha(Cute.accent, 0.3) : Qt.alpha(w.hue, 0.28); visible: row.hot }
+                        PixIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; icon: row.modelData.i; size: 18; color: row.modelData.bad ? Cute.accent : row.hot ? Cute.text : w.hue }
+                        Text { x: 40; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 48; elide: Text.ElideRight; text: row.modelData.t
+                            color: row.modelData.bad ? Cute.accent : Cute.text; font { family: Cute.font; pixelSize: 14 } }
+                        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onEntered: w.menuHot = row.index; onClicked: w.menuRun(row.index) }
+                    }
+                }
+            }
+        }
+    }
+
     Item {                              // password (and for office networks, the name first)
         id: ask
         readonly property bool two: !!w.asking && w.office(w.asking)
